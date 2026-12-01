@@ -5,9 +5,9 @@
 #include "../Bullet/BulletManager.h"
 #include "../MyMath/MyMath.h"
 #include "DxLib.h"
-#include "../Effect/EffectManager.h"
 #include "../HitStop/HitStopManager.h"
 #include "../Attack/AttackDataManager.h"
+#include "../Effect/EffekseerManager.h"
 
 PlayerTransform::PlayerTransform(Player* player)
 {
@@ -36,17 +36,14 @@ void PlayerTransform::Transform(EnemyBase* enemy)
     }
 
     // 変身前の姿を煙で包む
-    EffectManager* effectManager =
-        EffectManager::GetInstance();
+    EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
 
-    if (effectManager)
+    if (effekseerManager)
     {
-        VECTOR smokePos = VAdd(
-            m_Player->m_Pos,
-            VGet(0.0f, 0.0f, 0.0f)
+        effekseerManager->PlayEffect(
+            EffekseerEffectType::TransformSmoke,
+            m_Player->m_Pos
         );
-
-        effectManager->CreateTransformSmoke(smokePos);
     }
 
     m_IsTransform = true;
@@ -109,17 +106,14 @@ void PlayerTransform::Transform(EnemyBase* enemy)
 void PlayerTransform::ReleaseTransform()
 {
     // 変身解除時にも煙を発生させる
-    EffectManager* effectManager =
-        EffectManager::GetInstance();
+    EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
 
-    if (effectManager)
+    if (effekseerManager)
     {
-        VECTOR smokePos = VAdd(
-            m_Player->m_Pos,
-            VGet(0.0f, 0.0f, 0.0f)
+        effekseerManager->PlayEffect(
+            EffekseerEffectType::TransformSmoke,
+            m_Player->m_Pos
         );
-
-        effectManager->CreateTransformSmoke(smokePos);
     }
 
     // HP割合を維持して元に戻す
@@ -527,29 +521,24 @@ void PlayerTransform::AttackEnemy(
         }
 
         // 命中した敵の中心位置にエフェクトを生成
-        EffectManager* effectManager =
-            EffectManager::GetInstance();
+        EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
 
-        if (effectManager)
+        if (effekseerManager)
         {
-            EffectType effectType = EffectType::HitLight;
+            EffekseerEffectType effectType = EffekseerEffectType::HitLight;
 
             switch (m_AttackController.GetAttackType())
             {
-            case ATTACK_HEAVY:
-            case ATTACK_RED_SPIN:
-            case ATTACK_HANNIBAL_SLAM:
-                effectType = EffectType::HitHeavy;
-                break;
-
-            default:
-                effectType = EffectType::HitLight;
+                case ATTACK_HEAVY:
+                case ATTACK_RED_SPIN:
+                case ATTACK_HANNIBAL_SLAM:
+                effectType = EffekseerEffectType::HitHeavy;
                 break;
             }
 
-            effectManager->CreateHitEffect(
-                enemy->GetCenterPos(),
-                effectType
+            effekseerManager->PlayEffect(
+                effectType,
+                enemy->GetCenterPos()
             );
         }
 

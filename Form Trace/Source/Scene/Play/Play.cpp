@@ -12,8 +12,8 @@
 #include "../../StageObject/StageObjectManager.h"
 #include "../../Bullet/BulletManager.h"
 #include "../../HitStop/HitStopManager.h"
-#include "../../Effect/EffectManager.h"
 #include "../../Bullet/MarkBullet/MarkBullet.h"
+#include "../../Effect/EffekseerManager.h"
 
 int m_SubLightHandle = -1;
 
@@ -21,13 +21,7 @@ Play::Play() : SceneBase()
 {
 	m_PlayerLifeState = PlayerLifeState::Normal;
 	m_DeathTimer = 0;
-
-	m_RespawnPos = VGet(
-		0.0f,
-		0.0f,
-		0.0f
-	);
-
+	m_RespawnPos = VGet(0.0f, 0.0f, 0.0f);
 	m_RemainingLife = 0;
 	m_FailedTimer = 0;
 }
@@ -114,7 +108,7 @@ void Play::Init()
 	HitStopManager::Reset();
 
 	// エフェクトマネージャーを生成
-	EffectManager::CreateInstance();
+	EffekseerManager::CreateInstance();
 
 	// HUD初期化
 	m_PlayerHUD.Init();
@@ -126,8 +120,7 @@ void Play::Init()
 
 void Play::Load()
 {
-	const QuestData& quest =
-		SceneManager::GetInstance()->GetCurrentQuest();
+	const QuestData& quest = SceneManager::GetInstance()->GetCurrentQuest();
 
 	EnemyManager::GetInstance()->Load();
 
@@ -136,6 +129,9 @@ void Play::Load()
 	{
 		printfDx("AttackData.binの読み込みに失敗しました。\n");
 	}
+
+	// Effekseerエフェクト読み込み
+	EffekseerManager::GetInstance()->Load();
 
 	PlayerManager::GetInstance()->Load();
 
@@ -190,9 +186,9 @@ void Play::Start()
 
 	HitStopManager::Reset();
 
-	if (EffectManager::GetInstance())
+	if (EffekseerManager::GetInstance())
 	{
-		EffectManager::GetInstance()->Clear();
+		EffekseerManager::GetInstance()->Clear();
 	}
 
 	// タイマー初期化
@@ -261,19 +257,20 @@ void Play::Step()
 
 void Play::Update()
 {
-	// 停止中はゲームオブジェクトの更新を行わない
+	// エフェクトはヒットストップ中も更新する
+	EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
+
+	// ヒットストップ中
 	if (HitStopManager::IsActive())
 	{
+		// カメラは停止しているがエフェクトは更新する
+		if (effekseerManager)
+		{
+			effekseerManager->Update();
+		}
+
 		HitStopManager::Tick();
 		return;
-	}
-
-	// エフェクトはヒットストップ中も更新する
-	EffectManager* effectManager = EffectManager::GetInstance();
-
-	if (effectManager)
-	{
-		effectManager->Update();
 	}
 
 	// ステージオブジェクト更新
@@ -290,6 +287,12 @@ void Play::Update()
 
 	// 弾更新
 	BulletManager::GetInstance()->Update();
+
+	// カメラ更新後にEffekseerを更新
+	if (effekseerManager)
+	{
+		effekseerManager->Update();
+	}
 }
 
 
@@ -315,12 +318,11 @@ void Play::Draw()
 	BulletManager::GetInstance()->Draw();
 
 	// エフェクト描画
-	EffectManager* effectManager =
-		EffectManager::GetInstance();
+	EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
 
-	if (effectManager)
+	if (effekseerManager)
 	{
-		effectManager->Draw();
+		effekseerManager->Draw();
 	}
 
 	// HUD描画
@@ -459,7 +461,7 @@ void Play::Fin()
 	BulletManager::DeleteInstance();
 	
 	// エフェクトマネージャー削除
-	EffectManager::DeleteInstance();
+	EffekseerManager::DeleteInstance();
 
 	// ヒットストップをリセット
 	HitStopManager::Reset();

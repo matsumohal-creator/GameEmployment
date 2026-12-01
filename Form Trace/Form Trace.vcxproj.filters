@@ -243,17 +243,17 @@
     <ClCompile Include="Source\UI\OperationGuide\OperationGuide.cpp">
       <Filter>Source\UI\OperationGuide</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Effect\EffectManager.cpp">
-      <Filter>Source\Effect</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Effect\Effect.cpp">
-      <Filter>Source\Effect</Filter>
-    </ClCompile>
     <ClCompile Include="Source\HitStop\HitStopManager.cpp">
       <Filter>Source\HitStop</Filter>
     </ClCompile>
     <ClCompile Include="Source\Attack\AttackDataManager.cpp">
       <Filter>Source\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Effect\EffekseerEffect.cpp">
+      <Filter>Source\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Effect\EffekseerManager.cpp">
+      <Filter>Source\Effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -410,17 +410,20 @@
     <ClInclude Include="Source\UI\OperationGuide\OperationGuide.h">
       <Filter>Source\UI\OperationGuide</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Effect\EffectManager.h">
-      <Filter>Source\Effect</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Effect\Effect.h">
-      <Filter>Source\Effect</Filter>
-    </ClInclude>
     <ClInclude Include="Source\HitStop\HitStopManager.h">
       <Filter>Source\HitStop</Filter>
     </ClInclude>
     <ClInclude Include="Source\Attack\AttackDataManager.h">
       <Filter>Source\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Effect\EffekseerEffectParam.h">
+      <Filter>Source\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Effect\EffekseerEffect.h">
+      <Filter>Source\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Effect\EffekseerManager.h">
+      <Filter>Source\Effect</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
