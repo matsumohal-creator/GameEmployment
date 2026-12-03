@@ -4,20 +4,19 @@
 EffekseerEffect::EffekseerEffect()
     : m_Active(false),
     m_PlayHandle(-1),
-    m_Pos(VGet(0.0f, 0.0f, 0.0f))
+    m_Pos(VGet(0.0f, 0.0f, 0.0f)),
+    m_TargetPos(nullptr)
 {
 }
 
-// 再生
+// 指定位置で再生
 bool EffekseerEffect::Play(int resourceHandle, VECTOR pos)
 {
-    printfDx("[EffekseerEffect] Play開始 ResourceHandle=%d\n", resourceHandle);
+    m_TargetPos = nullptr;
 
     // 不正なリソースハンドル
     if (resourceHandle == -1)
-    {
         return false;
-    }
 
     // 座標設定
     m_Pos = pos;
@@ -25,16 +24,10 @@ bool EffekseerEffect::Play(int resourceHandle, VECTOR pos)
     // エフェクト再生
     m_PlayHandle = PlayEffekseer3DEffect(resourceHandle);
 
-    printfDx(
-        "[EffekseerEffect] PlayEffekseer3DEffect Handle=%d\n",
-        m_PlayHandle
-    );
-
     // 再生失敗
     if (m_PlayHandle == -1)
     {
         m_Active = false;
-        printfDx("[EffekseerEffect] 再生ハンドル取得失敗\n");
         return false;
     }
 
@@ -44,13 +37,22 @@ bool EffekseerEffect::Play(int resourceHandle, VECTOR pos)
     // 再生位置設定
     SetPosPlayingEffekseer3DEffect(
         m_PlayHandle,
-        m_Pos.x,
-        m_Pos.y,
-        m_Pos.z
+        m_Pos.x, m_Pos.y,m_Pos.z
     );
 
-    printfDx("[EffekseerEffect] 再生開始成功\n");
+    return true;
+}
 
+// 指定した対象に追従して再生
+bool EffekseerEffect::Play(int resourceHandle, VECTOR pos, VECTOR* targetPos)
+{
+    if (targetPos == nullptr)
+        return Play(resourceHandle, pos);
+
+    if (!Play(resourceHandle, pos))
+        return false;
+
+    m_TargetPos = targetPos;
     return true;
 }
 
@@ -65,31 +67,30 @@ void EffekseerEffect::Update()
     {
         m_Active = false;
         m_PlayHandle = -1;
+        m_TargetPos = nullptr;
         return;
     }
+
+    // 追従対象がある場合は座標を更新
+    if (m_TargetPos != nullptr)
+        m_Pos = *m_TargetPos;
 
     // 再生中なら位置を更新
     SetPosPlayingEffekseer3DEffect(
         m_PlayHandle,
-        m_Pos.x,
-        m_Pos.y,
-        m_Pos.z
+        m_Pos.x, m_Pos.y, m_Pos.z
     );
 }
 
 // 停止
 void EffekseerEffect::Stop()
 {
-    if (m_PlayHandle != -1)
-    {
-        if (m_Active)
-        {
-            StopEffekseer3DEffect(m_PlayHandle);
-        }
-    }
+    if (m_PlayHandle != -1 && m_Active)
+        StopEffekseer3DEffect(m_PlayHandle);
 
     m_Active = false;
     m_PlayHandle = -1;
+    m_TargetPos = nullptr;
 }
 
 // 座標変更

@@ -9,8 +9,11 @@ public:
     ~EffekseerEffect() = default;
 
 public:
-    // 再生
+    // 指定位置で再生
     bool Play(int resourceHandle, VECTOR pos);
+
+    // 指定した対象に追従して再生
+    bool Play(int resourceHandle, VECTOR pos, VECTOR* targetPos);
 
     // 更新
     void Update();
@@ -28,4 +31,5 @@ private:
     bool m_Active;       // アクティブ状態
     int m_PlayHandle;    // 再生ハンドル
     VECTOR m_Pos;        // 座標
+    VECTOR* m_TargetPos; // 追従対象の座標
 };

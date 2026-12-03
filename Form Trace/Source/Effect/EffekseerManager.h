@@ -20,7 +20,8 @@ public:
     // エフェクト再生
     EffekseerEffect* PlayEffect(
         EffekseerEffectType type,
-        VECTOR pos
+        VECTOR pos,
+        VECTOR* targetPos = nullptr
     );
 
     // エフェクトの更新

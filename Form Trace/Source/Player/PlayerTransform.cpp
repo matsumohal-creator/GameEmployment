@@ -20,20 +20,29 @@ PlayerTransform::PlayerTransform(Player* player)
 // 変身する関数
 void PlayerTransform::Transform(EnemyBase* enemy)
 {
-    if (!enemy) return;
+    // 既に変身中、または変身演出中なら実行しない
+    if (m_IsTransform || m_IsTransforming)
+        return;
+
+    if (!enemy)
+        return;
 
     // 変身専用モデルを取得
-    EnemyType type =
-        static_cast<EnemyType>(enemy->GetEnemyType());
+    EnemyType type = static_cast<EnemyType>(enemy->GetEnemyType());
 
-    int transformModel =
-        EnemyManager::GetInstance()->GetTransformModelHandle(type);
+    int transformModel = EnemyManager::GetInstance()->GetTransformModelHandle(type);
 
     // 有効なモデルが取得できなければ変身しない
     if (transformModel == -1)
-    {
         return;
-    }
+
+    // 変身対象を保存
+    m_TransformEnemy = enemy;
+
+    // 変身演出開始
+    m_IsTransforming = true;
+    m_IsReleasing = false;
+    m_TransformFrame = 0;
 
     // 変身前の姿を煙で包む
     EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
@@ -42,12 +51,10 @@ void PlayerTransform::Transform(EnemyBase* enemy)
     {
         effekseerManager->PlayEffect(
             EffekseerEffectType::TransformSmoke,
-            m_Player->m_Pos
+            m_Player->m_Pos,
+            &m_Player->m_Pos
         );
     }
-
-    m_IsTransform = true;
-    m_TransformEnemy = enemy;
 
 	// 変身中はガードできないようにする
     m_Player->m_GuardState = GuardState::None;
@@ -55,8 +62,93 @@ void PlayerTransform::Transform(EnemyBase* enemy)
 
     // 攻撃中なら解除
     m_AttackController.CancelAttack();
+}
 
-	// 変身前のHP割合を維持して変身後のHPを設定する
+// 変身を解除する関数
+void PlayerTransform::ReleaseTransform()
+{
+    // 変身していない、または演出中なら実行しない
+    if (!m_IsTransform || m_IsTransforming)
+        return;
+
+    // 変身解除演出開始
+    m_IsTransforming = true;
+    m_IsReleasing = true;
+    m_TransformFrame = 0;
+
+    // 変身解除時にも煙を発生させる
+    EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
+
+    if (effekseerManager)
+    {
+        effekseerManager->PlayEffect(
+            EffekseerEffectType::TransformSmoke,
+            m_Player->m_Pos,
+            &m_Player->m_Pos
+        );
+    }
+
+    // ガード解除
+    m_Player->m_GuardState = GuardState::None;
+    m_Player->m_IsGuard = false;
+
+    // 攻撃解除
+    m_AttackController.CancelAttack();
+}
+
+void PlayerTransform::UpdateTransform()
+{
+    if (!m_IsTransforming)
+        return;
+
+    m_TransformFrame++;
+
+    if (m_TransformFrame >= TRANSFORM_DELAY)
+    {
+        if (m_IsReleasing)
+        {
+            ApplyReleaseTransform();
+        }
+        else
+        {
+            ApplyTransform();
+        }
+    }
+}
+
+// 実際に変身する関数
+void PlayerTransform::ApplyTransform()
+{
+    if (!m_TransformEnemy)
+    {
+        m_IsTransforming = false;
+        m_TransformFrame = 0;
+        return;
+    }
+
+    EnemyBase* enemy = m_TransformEnemy;
+
+    // 変身専用モデルを取得
+    EnemyType type =
+        static_cast<EnemyType>(enemy->GetEnemyType());
+
+    int transformModel =
+        EnemyManager::GetInstance()->GetTransformModelHandle(type);
+
+    if (transformModel == -1)
+    {
+        m_IsTransforming = false;
+        m_TransformFrame = 0;
+        m_TransformEnemy = nullptr;
+        return;
+    }
+
+    // 変身状態にする
+    m_IsTransform = true;
+    m_IsTransforming = false;
+    m_TransformFrame = 0;
+
+    // 変身前のHP割合を維持して変身後のHPを設定
     float rate =
         (float)m_Player->m_HP /
         m_Player->m_MaxHP;
@@ -81,7 +173,6 @@ void PlayerTransform::Transform(EnemyBase* enemy)
         enemy->GetTransformAttack();
 
     // モデルを変身専用モデルに切り替える
-    // モデルの所有者はEnemyManager
     m_Player->m_Handle = transformModel;
 
     // 敵固有のアニメセットへ切り替え
@@ -101,21 +192,9 @@ void PlayerTransform::Transform(EnemyBase* enemy)
     );
 }
 
-
-// 変身を解除する関数
-void PlayerTransform::ReleaseTransform()
+// 実際に変身を解除する関数
+void PlayerTransform::ApplyReleaseTransform()
 {
-    // 変身解除時にも煙を発生させる
-    EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
-
-    if (effekseerManager)
-    {
-        effekseerManager->PlayEffect(
-            EffekseerEffectType::TransformSmoke,
-            m_Player->m_Pos
-        );
-    }
-
     // HP割合を維持して元に戻す
     float rate =
         (float)m_Player->m_HP /
@@ -129,39 +208,45 @@ void PlayerTransform::ReleaseTransform()
     m_Player->m_Attack =
         m_Player->m_DefaultAttack;
 
-	// 変身状態を解除
+    // 変身状態を解除
     m_IsTransform = false;
     m_TransformEnemy = nullptr;
 
-	// 攻撃中なら解除
+    // 変身演出終了
+    m_IsTransforming = false;
+    m_IsReleasing = false;
+    m_TransformFrame = 0;
+
+    // 攻撃解除
     m_AttackController.CancelAttack();
 
-    // プレイヤー専用のKnightモデルに戻す
-    m_Player->m_Handle = m_Player->m_PlayerModelHandle;
+    // Knightモデルに戻す
+    m_Player->m_Handle =
+        m_Player->m_PlayerModelHandle;
 
-	// デフォルトのアニメセットに戻す
+    // デフォルトのアニメセットに戻す
     m_Player->ResetDefaultAnimationSet();
 
-	// アニメーション管理対象モデルを変更
+    // アニメーション管理対象モデルを変更
     m_Player->m_Animation->Init(
         m_Player->m_Handle
     );
 
-	// 待機アニメーション再生
+    // 待機アニメーション再生
     m_Player->m_Animation->Play(
         m_Player->GetCurrentAnimationSet()->Get(AnimID::Idle),
         true
     );
 }
 
-
 // 軽攻撃を開始する関数
 void PlayerTransform::StartLightAttack()
 {
-    if (m_AttackController.IsAttack())
-    {
+    if (m_IsTransforming)
         return;
-    }
+
+    if (m_AttackController.IsAttack())
+        return;
 
     // 使用する攻撃タイプを決定
     AttackType attackType = ATTACK_NONE;
@@ -234,10 +319,11 @@ void PlayerTransform::StartLightAttack()
 // 重攻撃を開始する関数
 void PlayerTransform::StartHeavyAttack()
 {
-    if (m_AttackController.IsAttack())
-    {
+    if (m_IsTransforming)
         return;
-    }
+
+    if (m_AttackController.IsAttack())
+        return;
 
     // 使用する攻撃タイプを決定
     AttackType attackType = ATTACK_NONE;
@@ -309,10 +395,14 @@ void PlayerTransform::StartHeavyAttack()
 // 攻撃の更新処理
 void PlayerTransform::UpdateAttack()
 {
-    if (!m_AttackController.IsAttack())
+    if (m_IsTransforming)
     {
+        m_AttackController.CancelAttack();
         return;
     }
+
+    if (!m_AttackController.IsAttack())
+        return;
 
     // 現在再生しているアニメーションの時間を取得
     float animationTime =

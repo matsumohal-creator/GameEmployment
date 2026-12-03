@@ -1,5 +1,4 @@
 #pragma once
-
 #include <vector>
 #include <initializer_list>
 #include "../Attack/AttackController.h"
@@ -19,8 +18,9 @@ public:
     void StartHeavyAttack();
 
     void UpdateAttack();
-
+    void UpdateTransform();
     bool IsTransform() const { return m_IsTransform; }
+    bool IsTransforming() const { return m_IsTransforming; }
 
 	// UŒ‚’†‚©
     bool IsAttack() const
@@ -70,12 +70,19 @@ private:
         float dotLimit,
         int damage);
 
+    void ApplyTransform();
+    void ApplyReleaseTransform();
 private:
     Player* m_Player;
 
     // •Ïgó‘Ô
     bool m_IsTransform;
     EnemyBase* m_TransformEnemy;
+    // •Ïg‰‰o
+    bool m_IsTransforming = false;
+    bool m_IsReleasing = false;
+    int m_TransformFrame = 0;
+    static constexpr int TRANSFORM_DELAY = 40;
 
     // UŒ‚ŠÇ—
     AttackController m_AttackController;

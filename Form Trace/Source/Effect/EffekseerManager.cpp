@@ -81,13 +81,11 @@ bool EffekseerManager::Load()
 }
 
 // エフェクト再生
-EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR pos)
+EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR pos, VECTOR* targetPos)
 {
     // ロードされていない場合は再生しない
     if (!m_Loaded)
-    {
         return nullptr;
-    }
 
     // エフェクト種類とリソースの対応
     int index = -1;
@@ -102,19 +100,38 @@ EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR p
         return nullptr;
     }
 
-    if (index >= static_cast<int>(m_EffectHandles.size()))
+    // リソースの範囲確認
+    if (index < 0 || index >= static_cast<int>(m_EffectHandles.size()))
     {
         return nullptr;
     }
 
     int resourceHandle = m_EffectHandles[index];
 
+    // 再生処理をまとめた関数
+    auto Play = [&](EffekseerEffect* effect) -> bool
+        {
+            if (targetPos != nullptr)
+            {
+                return effect->Play(
+                    resourceHandle,
+                    pos,
+                    targetPos
+                );
+            }
+
+            return effect->Play(
+                resourceHandle,
+                pos
+            );
+        };
+
     // 未使用のエフェクトを探す
     for (EffekseerEffect* effect : m_Effects)
     {
         if (!effect->IsActive())
         {
-            if (effect->Play(resourceHandle, pos))
+            if (Play(effect))
             {
                 return effect;
             }
@@ -125,7 +142,7 @@ EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR p
     EffekseerEffect* effect = new EffekseerEffect();
 
     // 再生成功時のみ配列に追加
-    if (effect->Play(resourceHandle, pos))
+    if (effect->Play(resourceHandle, pos, targetPos))
     {
         m_Effects.push_back(effect);
         return effect;

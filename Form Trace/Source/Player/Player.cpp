@@ -556,6 +556,12 @@ void Player::Step()
 // 更新
 void Player::Update()
 {
+	// アニメーション更新
+	m_Animation->Update();
+
+	// 変身・解除処理
+	m_PlayerTransform->UpdateTransform();
+
 	// 3Dモデルの座標を設定する
 	MV1SetPosition(m_Handle, m_Pos);
 	// 3Dモデルの回転値を設定する
@@ -571,8 +577,6 @@ void Player::Update()
 
 	// 3Dモデルのスケールを設定する
 	MV1SetScale(m_Handle, m_Scale);
-
-	m_Animation->Update();
 }
 
 // 描画
