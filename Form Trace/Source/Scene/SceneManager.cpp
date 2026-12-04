@@ -1,10 +1,12 @@
 #include "SceneManager.h"
-
 #include "../Scene/Title/Title.h"
 #include "../Scene/Quest/Quest.h"
 #include "../Scene/Loading/Loading.h"
 #include "../Scene/Play/Play.h"
 #include "../Scene/Clear/Clear.h"
+#include "../Sound/SoundManager.h"
+#include "../Save/ConfigManager.h"
+#include <cstdio>
 
 SceneManager* SceneManager::m_Instance = nullptr;
 
@@ -35,12 +37,35 @@ SceneManager::~SceneManager()
 
 void SceneManager::Init()
 {
+	// 設定データ読み込み
+	ConfigManager::Init();
+
+	// サウンドマネージャー生成
+	SoundManager::CreateInstance();
+
+	// サウンド読み込み
+	if (!SoundManager::GetInstance()->Load())
+	{
+		printfDx("SoundManagerの初期化に失敗しました。\n");
+	}
+
+	// 保存された音量設定を適用
+	const ConfigData& config = ConfigManager::GetDataConst();
+
 	// 関数ポインタ配列に各関数を設定
 	m_StateFunc[INIT] = &SceneManager::InitScene;
 	m_StateFunc[LOAD] = &SceneManager::LoadScene;
 	m_StateFunc[START] = &SceneManager::StartScene;
 	m_StateFunc[LOOP] = &SceneManager::LoopScene;
 	m_StateFunc[FIN] = &SceneManager::FinScene;
+
+	SoundManager* sound = SoundManager::GetInstance();
+
+	if (sound)
+	{
+		sound->SetBGMVolume(config.bgmVolume * 255 / 100);
+		sound->SetSEVolume(config.seVolume * 255 / 100);
+	}
 
 	// 最初のシーンを作成して初期化から開始
 	CreateScene(TITLE);
@@ -61,10 +86,16 @@ void SceneManager::Fin()
 		delete m_NowScene;
 		m_NowScene = nullptr;
 	}
+
+	// サウンドマネージャー解放
+	SoundManager::DeleteInstance();
 }
 
 void SceneManager::ChangeScene(SceneType type)
 {
+	// Overlayをすべて閉じる
+	m_OverlayManager.Clear();
+
 	// 次のシーンを設定して終了状態へ
 	m_NextScene = type;
 	m_State = FIN;
@@ -107,10 +138,25 @@ void SceneManager::StartScene()
 
 void SceneManager::LoopScene()
 {
-	// ループ処理を順番に行う
-	m_NowScene->Step();
-	m_NowScene->Update();
+	// Overlayが開いていなければSceneを更新
+	if (!m_OverlayManager.IsBlockingScene())
+	{
+		m_NowScene->Step();
+	}
+
+	// Step中にOverlayが開かれる可能性があるため再判定
+	if (!m_OverlayManager.IsBlockingScene())
+	{
+		m_NowScene->Update();
+	}
+
+	// Sceneは常に描画
 	m_NowScene->Draw();
+
+	// Overlayの処理
+	m_OverlayManager.Step();
+	m_OverlayManager.Update();
+	m_OverlayManager.Draw();
 }
 
 void SceneManager::FinScene()

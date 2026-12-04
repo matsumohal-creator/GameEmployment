@@ -8,6 +8,7 @@
 #include "../HitStop/HitStopManager.h"
 #include "../Attack/AttackDataManager.h"
 #include "../Effect/EffekseerManager.h"
+#include "../Sound/SoundManager.h"
 
 PlayerTransform::PlayerTransform(Player* player)
 {
@@ -56,6 +57,14 @@ void PlayerTransform::Transform(EnemyBase* enemy)
         );
     }
 
+    // 変身SE再生
+    SoundManager* soundManager = SoundManager::GetInstance();
+
+    if (soundManager)
+    {
+        soundManager->PlaySE(SEType::PlayerTransform);
+    }
+
 	// 変身中はガードできないようにする
     m_Player->m_GuardState = GuardState::None;
     m_Player->m_IsGuard = false;
@@ -86,6 +95,14 @@ void PlayerTransform::ReleaseTransform()
             m_Player->m_Pos,
             &m_Player->m_Pos
         );
+    }
+
+    // 変身解除SE再生
+    SoundManager* soundManager = SoundManager::GetInstance();
+
+    if (soundManager)
+    {
+        soundManager->PlaySE(SEType::PlayerTransform);
     }
 
     // ガード解除

@@ -14,6 +14,7 @@
 #include "../../HitStop/HitStopManager.h"
 #include "../../Bullet/MarkBullet/MarkBullet.h"
 #include "../../Effect/EffekseerManager.h"
+#include "../../Sound/SoundManager.h"
 
 int m_SubLightHandle = -1;
 
@@ -189,6 +190,13 @@ void Play::Start()
 	if (EffekseerManager::GetInstance())
 	{
 		EffekseerManager::GetInstance()->Clear();
+	}
+
+	SoundManager* soundManager = SoundManager::GetInstance();
+
+	if (soundManager)
+	{
+		soundManager->PlayBGM(BGMType::Battle);
 	}
 
 	// タイマー初期化

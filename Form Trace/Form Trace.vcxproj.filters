@@ -109,6 +109,18 @@
     <Filter Include="Source\HitStop">
       <UniqueIdentifier>{d94b99ad-d22e-4e3f-9cec-7b979aaa5987}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Sound">
+      <UniqueIdentifier>{3b3f7770-b423-4050-b9e0-db0a9d3262a9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Overlay">
+      <UniqueIdentifier>{14acbb03-ee86-403e-ad92-7721554cdabb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Overlay\Option">
+      <UniqueIdentifier>{a518228d-094c-4334-b2dc-92fd1cf38c29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Save">
+      <UniqueIdentifier>{379c4f2e-524b-468d-9af1-993fa1c9a637}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Main.cpp">
@@ -254,6 +266,18 @@
     </ClCompile>
     <ClCompile Include="Source\Effect\EffekseerManager.cpp">
       <Filter>Source\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Sound\SoundManager.cpp">
+      <Filter>Source\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Overlay\OverlayManager.cpp">
+      <Filter>Source\Overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Overlay\Option\Option.cpp">
+      <Filter>Source\Overlay\Option</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Save\ConfigManager.cpp">
+      <Filter>Source\Save</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -424,6 +448,27 @@
     </ClInclude>
     <ClInclude Include="Source\Effect\EffekseerManager.h">
       <Filter>Source\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Sound\SoundManager.h">
+      <Filter>Source\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Sound\SoundParam.h">
+      <Filter>Source\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Overlay\OverlayManager.h">
+      <Filter>Source\Overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Overlay\OverlayBase.h">
+      <Filter>Source\Overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Overlay\Option\Option.h">
+      <Filter>Source\Overlay\Option</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Save\ConfigManager.h">
+      <Filter>Source\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Save\ConfigData.h">
+      <Filter>Source\Save</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

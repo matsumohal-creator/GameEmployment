@@ -20,4 +20,3 @@ enum SceneType
 	CLEAR,      // クエストクリア
 	SCENE_TYPE_NONE = -1
 };
-

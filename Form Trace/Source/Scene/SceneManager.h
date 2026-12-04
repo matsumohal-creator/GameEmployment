@@ -2,6 +2,7 @@
 #include "SceneBase.h"
 #include "SceneParameter.h"
 #include "Quest/QuestData.h"
+#include "../Overlay/OverlayManager.h"
 
 class SceneManager
 {
@@ -34,6 +35,12 @@ public:
 	// 現在選択されているクエストを取得
 	const QuestData& GetCurrentQuest() const;
 
+	// OverlayManagerを取得
+	OverlayManager* GetOverlayManager()
+	{
+		return &m_OverlayManager;
+	}
+
 	// 以下の関数は外部から呼ぶことはないのでprivate
 private:
 	void InitScene();
@@ -61,4 +68,7 @@ private:
 
 	// 状態ごとの関数を呼ぶ関数ポインタ配列
 	void (SceneManager::* m_StateFunc[SCENE_STATE_MAX])(void);
+
+private:
+	OverlayManager m_OverlayManager;
 };

@@ -77,6 +77,8 @@ void Input::Update()
         CheckHitKey(KEY_INPUT_5));
     SetAction(m_InputState, ACTION_CAMERA_RIGHT,
         CheckHitKey(KEY_INPUT_6));
+    SetAction(m_InputState, ACTION_CANCEL,
+        CheckHitKey(KEY_INPUT_X));
 
     if (GetJoypadNum() > 0)
     {
@@ -115,6 +117,8 @@ void Input::Update()
 		// コントローラーで言う左スティック押し込みボタン
         SetAction(m_InputState, ACTION_LOCKON,
             (pad & PAD_INPUT_9) != 0);
+        SetAction(m_InputState, ACTION_CANCEL,
+            (pad & PAD_INPUT_2) != 0);
 
         // 左スティック
         int stickX = 0;

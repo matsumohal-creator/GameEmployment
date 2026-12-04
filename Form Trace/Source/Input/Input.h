@@ -23,6 +23,7 @@ enum InputAction
 	ACTION_CAMERA_DOWN = (1 << 14),
 	ACTION_CAMERA_LEFT = (1 << 15),
 	ACTION_CAMERA_RIGHT = (1 << 16),
+	ACTION_CANCEL = (1 << 17),
 	ACTION_MAX = (1 << 17)
 };
 
