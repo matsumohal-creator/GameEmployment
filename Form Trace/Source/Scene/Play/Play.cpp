@@ -139,7 +139,7 @@ void Play::Load()
 	CameraManager::GetInstance()->Load();
 
 	// JSONステージデータをロード
-	StageManager::GetInstance()->Load(quest.stagePath);
+	StageManager::GetInstance()->Load(quest.stagePath.c_str());
 
 	BulletManager::GetInstance()->Load();
 

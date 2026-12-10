@@ -48,36 +48,40 @@ bool EffekseerManager::Load()
     // エフェクトファイルパス
     const char* PATH[] =
     {
+        "Data/Effect/HitLight.efkefc",
+        "Data/Effect/HitHeavy.efkefc",
         "Data/Effect/TransformSmoke.efkefc",
     };
 
     const int PATH_COUNT = sizeof(PATH) / sizeof(PATH[0]);
+
+    m_EffectHandles.clear();
+    m_LoadedEffectCount = 0;
 
     // エフェクトデータをロード
     for (int i = 0; i < PATH_COUNT; ++i)
     {
         int handle = LoadEffekseerEffect(PATH[i]);
 
-        // ロード失敗
         if (handle == -1)
         {
-            // 先にロードしたデータを解放
-            for (int loadedHandle : m_EffectHandles)
-            {
-                DeleteEffekseerEffect(loadedHandle);
-            }
+            printfDx("Effekseer Load Failed: %s\n", PATH[i]);
 
-            m_EffectHandles.clear();
-            m_Loaded = false;
-            return false;
+            // 読み込み失敗したエフェクトは無効値を登録
+            m_EffectHandles.push_back(-1);
+            continue;
         }
 
+        printfDx("Effekseer Load Success: %s\n", PATH[i]);
+
         m_EffectHandles.push_back(handle);
+        m_LoadedEffectCount++;
     }
 
-    m_Loaded = true;
+    // 一つでも読み込めていれば利用可能
+    m_Loaded = (m_LoadedEffectCount > 0);
 
-    return true;
+    return m_Loaded;
 }
 
 // エフェクト再生
@@ -92,8 +96,16 @@ EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR p
 
     switch (type)
     {
-    case EffekseerEffectType::TransformSmoke:
+    case EffekseerEffectType::HitLight:
         index = 0;
+        break;
+
+    case EffekseerEffectType::HitHeavy:
+        index = 1;
+        break;
+
+    case EffekseerEffectType::TransformSmoke:
+        index = 2;
         break;
 
     default:
@@ -102,11 +114,12 @@ EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR p
 
     // リソースの範囲確認
     if (index < 0 || index >= static_cast<int>(m_EffectHandles.size()))
-    {
         return nullptr;
-    }
 
     int resourceHandle = m_EffectHandles[index];
+
+    if (resourceHandle == -1)
+        return nullptr;
 
     // 再生処理をまとめた関数
     auto Play = [&](EffekseerEffect* effect) -> bool

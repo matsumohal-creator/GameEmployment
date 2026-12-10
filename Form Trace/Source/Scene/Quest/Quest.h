@@ -1,6 +1,8 @@
 #pragma once
 #include "../SceneBase.h"
 #include "QuestData.h"
+#include "QuestDataManager.h"
+#include <vector>
 
 class Quest : public SceneBase
 {
@@ -23,9 +25,15 @@ private:
 	void DrawQuestDetail();
 
 private:
-	// クエスト一覧
-	QuestData m_QuestList[QUEST_ID_MAX];
+	// クエストデータ管理
+	QuestDataManager m_QuestDataManager;
 
 	// 現在選択しているクエスト
 	int m_SelectIndex;
+
+	// データ読み込み成功フラグ
+	bool m_IsDataLoaded;
+
+	// ステージ画像ハンドル
+	std::vector<int> m_StageImageHandles;
 };

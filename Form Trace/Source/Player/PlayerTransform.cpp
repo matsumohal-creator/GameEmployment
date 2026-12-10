@@ -546,9 +546,7 @@ void PlayerTransform::AttackEnemy(
     float dotLimit,
     int damage)
 {
-    VECTOR front =
-        MyMath::VecForwardZX(
-            m_Player->m_Rot.y);
+    VECTOR front = MyMath::VecForwardZX(m_Player->m_Rot.y);
 
 	// 射程の二乗を計算
     float rangeSq = range * range;
@@ -556,15 +554,11 @@ void PlayerTransform::AttackEnemy(
     // この攻撃で1体以上に命中したか
     bool hitAny = false;
 
-    for (auto enemy :
-        EnemyManager::GetInstance()->GetEnemyList())
+    for (auto enemy : EnemyManager::GetInstance()->GetEnemyList())
     {
         if (!enemy || enemy->IsDead()) continue;
 
-        VECTOR toEnemy =
-            VSub(
-                enemy->GetPos(),
-                m_Player->m_Pos);
+        VECTOR toEnemy = VSub(enemy->GetPos(), m_Player->m_Pos);
 
         float distSq =
             toEnemy.x * toEnemy.x +
@@ -595,61 +589,104 @@ void PlayerTransform::AttackEnemy(
         // ダメージを与え、実際に減ったHPを取得
         int actualDamage = enemy->TakeDamage(damage);
 
-        // 非変身中に攻撃が成功した場合
-        if (!m_IsTransform && actualDamage > 0)
+        // 実際にダメージを与えた場合のみ処理
+        if (actualDamage > 0)
         {
-            // 攻撃成功でゲージ増加
-            m_Player->AddHealGauge(
-                HEAL_GAUGE_HIT_GAIN
-            );
+            // ヒットエフェクトを再生
+            EffekseerManager* effekseerManager =
+                EffekseerManager::GetInstance();
 
-            // 敵を撃破した場合は追加でゲージ増加
-            if (wasAlive && enemy->IsDead())
+            if (effekseerManager)
             {
-                m_Player->AddHealGauge(
-                    HEAL_GAUGE_KILL_GAIN
-                );
-            }
-        }
+                EffekseerEffectType effectType =
+                    EffekseerEffectType::HitLight;
 
-        // マーキング対象に命中した場合だけ回復
-        if (enemy == m_Player->m_MarkedEnemy &&
-            actualDamage > 0)
-        {
-            // 与えた実ダメージの10％を回復
-            int healAmount = actualDamage / 10;
-            m_Player->Heal(healAmount);
-
-            // マーキング対象を倒した場合は追加回復
-            if (wasAlive && enemy->IsDead())
-            {
-                m_Player->Heal(20);
-            }
-        }
-
-        // 命中した敵の中心位置にエフェクトを生成
-        EffekseerManager* effekseerManager = EffekseerManager::GetInstance();
-
-        if (effekseerManager)
-        {
-            EffekseerEffectType effectType = EffekseerEffectType::HitLight;
-
-            switch (m_AttackController.GetAttackType())
-            {
+                switch (m_AttackController.GetAttackType())
+                {
                 case ATTACK_HEAVY:
                 case ATTACK_RED_SPIN:
                 case ATTACK_HANNIBAL_SLAM:
-                effectType = EffekseerEffectType::HitHeavy;
-                break;
+                    effectType = EffekseerEffectType::HitHeavy;
+                    break;
+                }
+
+                // 敵の中心位置を取得
+                VECTOR effectPos = enemy->GetCenterPos();
+
+                // プレイヤーから敵へ向かう方向
+                VECTOR direction = VNorm(
+                    VSub(
+                        effectPos,
+                        m_Player->m_Pos
+                    )
+                );
+
+                // 敵の種類に応じて移動距離を決定
+                float effectOffset = 0.5f;
+
+                switch (enemy->GetEnemyType())
+                {
+                case RED_ENEMY:
+                case BLUE_ENEMY:
+                    effectOffset = 0.5f;
+                    break;
+
+                case HANNIBAL:
+				case TUTORIAL_ENEMY:
+                    effectOffset = 1.2f;
+                    break;
+
+                default:
+                    effectOffset = 0.5f;
+                    break;
+                }
+
+                // 敵の中心からプレイヤー側へ移動
+                effectPos = VSub(
+                    effectPos,
+                    VScale(direction, effectOffset)
+                );
+
+                // エフェクト再生
+                effekseerManager->PlayEffect(
+                    effectType,
+                    effectPos
+                );
             }
 
-            effekseerManager->PlayEffect(
-                effectType,
-                enemy->GetCenterPos()
-            );
-        }
+            // 非変身中に攻撃が成功した場合
+            if (!m_IsTransform)
+            {
+                // 攻撃成功でゲージ増加
+                m_Player->AddHealGauge(
+                    HEAL_GAUGE_HIT_GAIN
+                );
 
-        hitAny = true;
+                // 敵を撃破した場合は追加でゲージ増加
+                if (wasAlive && enemy->IsDead())
+                {
+                    m_Player->AddHealGauge(
+                        HEAL_GAUGE_KILL_GAIN
+                    );
+                }
+            }
+
+            // マーキング対象に命中した場合だけ回復
+            if (enemy == m_Player->m_MarkedEnemy)
+            {
+                // 与えた実ダメージの10％を回復
+                int healAmount = actualDamage / 10;
+                m_Player->Heal(healAmount);
+
+                // マーキング対象を倒した場合は追加回復
+                if (wasAlive && enemy->IsDead())
+                {
+                    m_Player->Heal(20);
+                }
+            }
+
+            hitAny = true;
+        }
     }
 
     // 複数の敵に命中しても、停止時間は一度だけ設定

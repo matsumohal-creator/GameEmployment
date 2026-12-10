@@ -178,6 +178,7 @@
     <ClCompile Include="Source\Scene\Loading\Loading.cpp" />
     <ClCompile Include="Source\Scene\Play\Play.cpp" />
     <ClCompile Include="Source\Scene\Quest\Quest.cpp" />
+    <ClCompile Include="Source\Scene\Quest\QuestDataManager.cpp" />
     <ClCompile Include="Source\Scene\SceneBase.cpp" />
     <ClCompile Include="Source\Scene\SceneManager.cpp" />
     <ClCompile Include="Source\Scene\Title\Title.cpp" />
@@ -238,6 +239,7 @@
     <ClInclude Include="Source\Scene\Play\Play.h" />
     <ClInclude Include="Source\Scene\Quest\Quest.h" />
     <ClInclude Include="Source\Scene\Quest\QuestData.h" />
+    <ClInclude Include="Source\Scene\Quest\QuestDataManager.h" />
     <ClInclude Include="Source\Scene\SceneBase.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
     <ClInclude Include="Source\Scene\SceneParameter.h" />

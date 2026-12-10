@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <vector>
 
 // クエストIDの列挙型
 enum QuestID
@@ -18,6 +20,13 @@ enum QuestConditionType
 	QUEST_CONDITION_DEFEAT_TARGET_TYPE  // 指定種類の敵を倒す
 };
 
+// クエストに登場する敵情報
+struct QuestEnemyInfo
+{
+	int enemyType;
+	int count;
+};
+
 // クエスト達成条件
 struct QuestCondition
 {
@@ -34,12 +43,18 @@ struct QuestData
 	// クエストID
 	QuestID id;
 	// クエスト名
-	const char* name;
+	std::string name;
 	// クエストの説明
-	const char* description;
-
+	std::string description;
 	// 使用するステージデータ
-	const char* stagePath;
+	std::string stagePath;
+
+	// ステージ表示情報
+	std::string stageName;
+	std::string stageImagePath;
+
+	// 出現する敵
+	std::vector<QuestEnemyInfo> enemies;
 
 	// 最大残機
 	int maxLife;

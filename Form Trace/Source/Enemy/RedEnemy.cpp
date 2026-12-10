@@ -68,6 +68,8 @@ void RedEnemy::Start()
 		300,        // ‰ñ•œŠÔŠu
 		1           // ‰ñ•œ—Ê
 	);
+
+	m_ChaseApproachDistance = 2.5f;
 }
 
 void RedEnemy::Step()

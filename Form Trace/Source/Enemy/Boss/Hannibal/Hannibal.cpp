@@ -99,6 +99,8 @@ void Hannibal::Start()
         m_AnimSet.Get(AnimID::Idle),
         true
     );
+
+	m_ChaseApproachDistance = 5.5f;
 }
 
 void Hannibal::Step()

@@ -112,7 +112,7 @@ void Loading::Draw()
 	DrawString(
 		0,
 		40,
-		quest.name,
+		quest.name.c_str(),
 		GetColor(255, 255, 255)
 	);
 
@@ -120,7 +120,7 @@ void Loading::Draw()
 	DrawString(
 		0,
 		70,
-		quest.stagePath,
+		quest.stagePath.c_str(),
 		GetColor(200, 200, 200)
 	);
 }

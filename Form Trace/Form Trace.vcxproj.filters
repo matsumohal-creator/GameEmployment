@@ -279,6 +279,9 @@
     <ClCompile Include="Source\Save\ConfigManager.cpp">
       <Filter>Source\Save</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\Quest\QuestDataManager.cpp">
+      <Filter>Source\Scene\Quest</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Scene\Play\Play.h">
@@ -469,6 +472,9 @@
     </ClInclude>
     <ClInclude Include="Source\Save\ConfigData.h">
       <Filter>Source\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\Quest\QuestDataManager.h">
+      <Filter>Source\Scene\Quest</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
