@@ -254,8 +254,7 @@ void Play::Step()
 
 
 	// クエストクリア判定
-	if (m_PlayerLifeState ==
-		PlayerLifeState::Normal)
+	if (m_PlayerLifeState == PlayerLifeState::Normal)
 	{
 		CheckClearCondition();
 	}
@@ -598,29 +597,21 @@ void Play::CheckPlayerDeath()
 
 
 	// 通常状態でプレイヤーが死亡した
-	if (m_PlayerLifeState ==
-		PlayerLifeState::Normal &&
-		player->IsDead())
+	if (m_PlayerLifeState == PlayerLifeState::Normal && player->IsDead())
 	{
 		// 敵AIをリセット
-		EnemyManager::GetInstance()
-			->ResetEnemiesForPlayerDeath();
-
+		EnemyManager::GetInstance() ->ResetEnemiesForPlayerDeath();
 
 		// 残機を1減らす
 		m_RemainingLife--;
-
 
 		// 残機が0になった
 		if (m_RemainingLife <= 0)
 		{
 			m_RemainingLife = 0;
 
-
 			// クエスト失敗状態へ
-			m_PlayerLifeState =
-				PlayerLifeState::Failed;
-
+			m_PlayerLifeState = PlayerLifeState::Failed;
 
 			// 約2秒後にクエスト選択へ戻る
 			m_FailedTimer = 120;
@@ -628,11 +619,8 @@ void Play::CheckPlayerDeath()
 			return;
 		}
 
-
 		// まだ残機がある場合は死亡状態へ
-		m_PlayerLifeState =
-			PlayerLifeState::Dead;
-
+		m_PlayerLifeState = PlayerLifeState::Dead;
 
 		// 約3秒待つ
 		m_DeathTimer = 180;

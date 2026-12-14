@@ -4,7 +4,8 @@
 // カメラの種類
 enum CameraType
 {
-	CAMERA,
+	CAMERA,         // 通常カメラ
+	CAMERA_CLEAR,   // クリア演出用カメラ
 	CAMERA_TYPE_MAX,
 	CAMERA_NONE = -1,
 };

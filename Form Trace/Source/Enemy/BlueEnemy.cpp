@@ -55,6 +55,11 @@ void BlueEnemy::Start()
 
 void BlueEnemy::Step()
 {
+    if (IsDead())
+    {
+        return;
+    }
+
     m_Move = VGet(0, 0, 0);
 
 	// クールタイムのカウントダウン

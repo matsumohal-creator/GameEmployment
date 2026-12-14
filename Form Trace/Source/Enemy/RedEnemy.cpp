@@ -47,11 +47,12 @@ void RedEnemy::Start()
 	m_Animation->Init(m_Handle);
 
 	// RedEnemy —pƒAƒjƒ”Ô†
-	m_AnimSet.Set(AnimID::Idle, 13);
-	m_AnimSet.Set(AnimID::Walk, 68);
-	m_AnimSet.Set(AnimID::Run, 44);
-	m_AnimSet.Set(AnimID::LightAttack, 20);
-	m_AnimSet.Set(AnimID::HeavyAttack, 27);
+	m_AnimSet.Set(AnimID::Idle, 7);
+	m_AnimSet.Set(AnimID::Walk, 46);
+	m_AnimSet.Set(AnimID::Run, 36);
+	m_AnimSet.Set(AnimID::Dead, 2);
+	m_AnimSet.Set(AnimID::LightAttack, 16);
+	m_AnimSet.Set(AnimID::HeavyAttack, 21);
 
 	m_Animation->Play(
 		m_AnimSet.Get(AnimID::Idle),
@@ -74,6 +75,11 @@ void RedEnemy::Start()
 
 void RedEnemy::Step()
 {
+	if (IsDead())
+	{
+		return;
+	}
+
 	CountDown(m_ActionCoolTime);
 
 	m_Move = VGet(0.0f, m_Move.y, 0.0f);

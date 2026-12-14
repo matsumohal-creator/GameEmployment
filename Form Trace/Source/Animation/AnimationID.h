@@ -8,6 +8,7 @@ enum class AnimID
     Jump,
     Fall,
     Land,
+    Dead,
 
     GuardStart,
     GuardLoop,

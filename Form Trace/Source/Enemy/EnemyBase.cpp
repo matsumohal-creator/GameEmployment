@@ -133,6 +133,9 @@ EnemyBase::EnemyBase()
 	m_MaxHP = 0;
 	m_Attack = 0;
 	m_IsDead = false;
+	m_IsDeathAnimationEnd = false;
+	m_IsDeathHidden = false;
+	m_DeathHideTimer = 0;
 	m_IsGround = false;
 	m_EnemyType = 0;
 
@@ -185,11 +188,50 @@ EnemyBase::~EnemyBase()
 
 void EnemyBase::Update()
 {
+	// 死亡中の処理
+	if (m_IsDead)
+	{
+		if (m_Animation && !m_IsDeathAnimationEnd)
+		{
+			// 死亡アニメーションを更新
+			m_Animation->Update();
+
+			// アニメーション終了判定
+			if (m_Animation->IsEnd())
+			{
+				m_IsDeathAnimationEnd = true;
+				m_DeathHideTimer = DEATH_HIDE_DELAY;
+			}
+		}
+		else if (m_IsDeathAnimationEnd && !m_IsDeathHidden)
+		{
+			// アニメーション終了後の表示時間をカウント
+			if (m_DeathHideTimer > 0)
+			{
+				m_DeathHideTimer--;
+			}
+
+			// タイマー終了
+			if (m_DeathHideTimer <= 0)
+			{
+				m_IsDeathHidden = true;
+			}
+		}
+
+		// モデルの座標・回転・大きさを更新
+		MV1SetPosition(m_Handle, m_Pos);
+		MV1SetRotationXYZ(m_Handle, m_Rot);
+		MV1SetScale(m_Handle, m_Scale);
+
+		return;
+	}
+
 	// 重力を適用
 	m_Move.y -= GRAVITY;
 
 	// ステージとの衝突を考慮して移動
 	MoveWithCollision();
+
 	MV1SetPosition(m_Handle, m_Pos);
 	MV1SetRotationXYZ(m_Handle, m_Rot);
 	MV1SetScale(m_Handle, m_Scale);
@@ -202,6 +244,11 @@ void EnemyBase::Update()
 
 void EnemyBase::Draw()
 {
+	if (m_IsDeathHidden)
+	{
+		return;
+	}
+
 	MV1DrawModel(m_Handle);
 
 	DrawSphere3D(
@@ -219,6 +266,35 @@ void EnemyBase::Fin()
 	MV1DeleteModel(m_Handle);
 	delete m_Animation;
 	m_Animation = nullptr;
+}
+
+void EnemyBase::StartDeath()
+{
+	m_IsDead = true;
+
+	// 移動を停止
+	m_Move = VGet(0.0f, 0.0f, 0.0f);
+
+	// 死亡状態を初期化
+	m_IsDeathAnimationEnd = false;
+	m_IsDeathHidden = false;
+	m_DeathHideTimer = 0;
+
+	// 死亡アニメーションを取得
+	int deathAnim = m_AnimSet.Get(AnimID::Dead);
+
+	if (m_Animation && deathAnim >= 0)
+	{
+		// ループなしで死亡アニメーションを再生
+		m_Animation->Play(deathAnim, false);
+	}
+	else
+	{
+		// 死亡アニメーションが設定されていない場合
+		// アニメーションをスキップしてタイマーへ移行
+		m_IsDeathAnimationEnd = true;
+		m_DeathHideTimer = DEATH_HIDE_DELAY;
+	}
 }
 
 int EnemyBase::TakeDamage(int damage)
@@ -247,7 +323,7 @@ int EnemyBase::TakeDamage(int damage)
 	if (m_HP <= 0)
 	{
 		m_HP = 0;
-		m_IsDead = true;
+		StartDeath();
 	}
 
 	// 実際に減ったHPを返す

@@ -105,6 +105,12 @@ public:
 
 	bool IsDead() const;
 
+	// 死亡アニメーションが終了し、非表示になったか
+	bool IsDeathHidden() const
+	{
+		return m_IsDeathHidden;
+	}
+
 	// 逃亡ポイントを登録
 	void SetCommonEscapePoints(const std::vector<VECTOR>& points);
 
@@ -119,6 +125,18 @@ protected:
 	VECTOR m_Move;
 	bool m_IsDead;
 	bool m_IsGround;
+
+	// 死亡アニメーションが終了したか
+	bool m_IsDeathAnimationEnd;
+	// 死亡モデルを非表示にしたか
+	bool m_IsDeathHidden;
+	// 死亡アニメーション終了後の非表示タイマー
+	int m_DeathHideTimer;
+	// 死亡アニメーション終了後、何フレーム表示するか
+	static constexpr int DEATH_HIDE_DELAY = 60;
+	// 死亡処理開始
+	void StartDeath();
+
 	// エネミーの種類を識別するための変数
 	int m_EnemyType;
 	// 変身後のHP

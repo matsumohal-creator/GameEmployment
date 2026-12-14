@@ -116,6 +116,7 @@ void Player::Start()
 	m_DefaultAnimSet.Set(AnimID::Idle, 12);
 	m_DefaultAnimSet.Set(AnimID::Walk, 80);
 	m_DefaultAnimSet.Set(AnimID::Run, 62);
+	m_DefaultAnimSet.Set(AnimID::Dead, 4);
 	m_DefaultAnimSet.Set(AnimID::GuardStart, 31);
 	m_DefaultAnimSet.Set(AnimID::GuardLoop, 34);
 	m_DefaultAnimSet.Set(AnimID::Step, 7);

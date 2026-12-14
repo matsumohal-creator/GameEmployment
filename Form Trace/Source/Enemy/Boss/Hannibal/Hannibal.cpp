@@ -89,6 +89,7 @@ void Hannibal::Start()
     m_AnimSet.Set(AnimID::Idle, 8);
     m_AnimSet.Set(AnimID::Walk, 26);
     m_AnimSet.Set(AnimID::Run, 24);
+	m_AnimSet.Set(AnimID::Dead, 0);
     m_AnimSet.Set(AnimID::LightAttack, 18);
     m_AnimSet.Set(AnimID::HeavyAttack, 13);
     m_AnimSet.Set(AnimID::HannibalPunch, 22);
@@ -105,6 +106,11 @@ void Hannibal::Start()
 
 void Hannibal::Step()
 {
+    if (IsDead())
+    {
+        return;
+    }
+
     CountDown(m_ActionCoolTime);
 
     m_Move = VGet(0.0f, m_Move.y, 0.0f);
@@ -269,10 +275,7 @@ void Hannibal::Step()
     {
     case ENEMY_IDLE:
 
-        m_Animation->Play(
-            m_AnimSet.Get(AnimID::Idle),
-            true
-        );
+        m_Animation->Play(m_AnimSet.Get(AnimID::Idle), true);
 
         break;
 
