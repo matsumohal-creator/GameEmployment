@@ -16,6 +16,15 @@ enum class PlayerLifeState
 	Failed
 };
 
+// クエストクリア演出の状態
+enum class ClearSequenceState
+{
+	None,           // 通常プレイ
+	CameraShow,     // クリアカメラで敵を撮影
+	ClearSequence,  // 操作停止・QUEST CLEAR表示
+	Finished
+};
+
 class Play : public SceneBase
 {
 public:
@@ -47,6 +56,11 @@ private:
 	// クエスト失敗処理
 	void UpdateQuestFailed();
 
+	ClearSequenceState m_ClearSequenceState;
+	int m_ClearCameraTimer;
+	void StartClearSequence();
+	void UpdateClearSequence();
+
 private:
 	// プレイヤー復帰ステート
 	PlayerLifeState m_PlayerLifeState;
@@ -57,7 +71,12 @@ private:
 	int m_RemainingLife;
 	// クエスト失敗後の待機タイマー
 	int m_FailedTimer;
-
+	// クリア演出の経過時間
+	int m_ClearSequenceTimer;
+	// クリア帯の表示幅を取得する関数
+	float GetClearBandWidth() const;
+	// クリア演出の描画
+	void DrawClearSequence();
 
 private:
 	PlayerHUD m_PlayerHUD;

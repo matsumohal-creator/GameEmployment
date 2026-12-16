@@ -8,6 +8,8 @@ EnemyManager* EnemyManager::m_Instance = nullptr;
 
 EnemyManager::EnemyManager()
 {
+	m_LastDefeatedEnemy = nullptr;
+
 	for (int i = 0; i < ENEMY_TYPE_MAX; i++)
 	{
 		m_OriginalEnemy[i] = nullptr;
@@ -49,6 +51,9 @@ void EnemyManager::Load()
 
 void EnemyManager::Start()
 {
+	// 前回のクエストの撃破情報をリセット
+	m_LastDefeatedEnemy = nullptr;
+
 	// 範囲for文で安全にリストを回せる
 	for (auto enemy : m_EnemyList)
 	{
@@ -115,6 +120,9 @@ void EnemyManager::Fin()
 		delete m_OriginalEnemy[i];
 		m_OriginalEnemy[i] = nullptr;
 	}
+
+	// 最後に撃破された敵の情報をリセット
+	m_LastDefeatedEnemy = nullptr;
 }
 
 // プレイヤーの死亡時に敵のステートをリセットする処理を行う関数
@@ -191,4 +199,15 @@ void EnemyManager::SetEscapePoints(
 	const std::vector<VECTOR>& points)
 {
 	m_EscapePoints = points;
+}
+
+// 敵が撃破されたときに呼び出す
+void EnemyManager::NotifyEnemyDefeated(EnemyBase* enemy)
+{
+	if (!enemy)
+	{
+		return;
+	}
+
+	m_LastDefeatedEnemy = enemy;
 }

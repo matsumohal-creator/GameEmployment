@@ -51,6 +51,15 @@ public:
 	// 逃亡ポイントを設定
 	void SetEscapePoints(const std::vector<VECTOR>& points);
 
+	// 敵が撃破されたときに呼び出す
+	void NotifyEnemyDefeated(EnemyBase* enemy);
+
+	// 最後に撃破された敵を取得
+	EnemyBase* GetLastDefeatedEnemy() const
+	{
+		return m_LastDefeatedEnemy;
+	}
+
 private:
 	static EnemyManager* m_Instance;
 
@@ -66,4 +75,7 @@ private:
 
 	// ステージに配置された逃亡ポイント
 	std::vector<VECTOR> m_EscapePoints;
+
+	// 最後に撃破された敵
+	EnemyBase* m_LastDefeatedEnemy;
 };

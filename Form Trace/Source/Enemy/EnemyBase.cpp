@@ -1,4 +1,5 @@
 #include "EnemyBase.h"
+#include "EnemyManager.h"
 #include "../MyMath/MyMath.h"
 #include <corecrt_math.h>
 #include "../Player/Player.h"
@@ -279,6 +280,14 @@ void EnemyBase::StartDeath()
 	m_IsDeathAnimationEnd = false;
 	m_IsDeathHidden = false;
 	m_DeathHideTimer = 0;
+
+	// EnemyManagerに撃破を通知
+	EnemyManager* enemyManager = EnemyManager::GetInstance();
+	
+	if (enemyManager)
+	{
+		enemyManager->NotifyEnemyDefeated(this);
+	}
 
 	// 死亡アニメーションを取得
 	int deathAnim = m_AnimSet.Get(AnimID::Dead);

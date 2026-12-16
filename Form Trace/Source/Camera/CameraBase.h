@@ -19,8 +19,10 @@ public:
 
 public:
 	// 基底クラスにある変数のアクセサは基底クラスに書く
-	VECTOR GetRot() { return m_Rot; }
-	VECTOR GetTarget() { return m_Target; }
+	VECTOR GetPos() const { return m_Pos; }
+	VECTOR GetRot() const { return m_Rot; }
+	VECTOR GetTarget() const { return m_Target; }
+	VECTOR GetUpVec() const { return m_UpVec; }
 
 	void SetRot(VECTOR rot) { m_Rot = rot; }
 	void SetTarget(VECTOR target) { m_Target = target; }

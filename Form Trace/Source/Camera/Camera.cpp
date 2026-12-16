@@ -542,14 +542,7 @@ void Camera::Update()
     {
         m_Pos = idealCameraPos;
     }
-    /*
-	// ⑦ プレイヤーの位置から行列変換を計算したものがカメラの座標となる
-	m_Pos = MyMath::MatTransform(cameraMat, m_Target);
-
-	// カメラ位置を計算
-	m_Pos = MyMath::MatTransform(cameraMat, m_Target);
-    */
-	SetCameraPositionAndTargetAndUpVec(m_Pos, m_Target, m_UpVec);
+	//SetCameraPositionAndTargetAndUpVec(m_Pos, m_Target, m_UpVec);
 }
 
 void Camera::Draw()

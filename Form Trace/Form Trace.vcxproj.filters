@@ -282,6 +282,9 @@
     <ClCompile Include="Source\Scene\Quest\QuestDataManager.cpp">
       <Filter>Source\Scene\Quest</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Camera\ClearCamera.cpp">
+      <Filter>Source\Camera</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Scene\Play\Play.h">
@@ -475,6 +478,9 @@
     </ClInclude>
     <ClInclude Include="Source\Scene\Quest\QuestDataManager.h">
       <Filter>Source\Scene\Quest</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Camera\ClearCamera.h">
+      <Filter>Source\Camera</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

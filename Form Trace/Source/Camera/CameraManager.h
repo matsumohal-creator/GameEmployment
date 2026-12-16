@@ -34,11 +34,23 @@ public:
 public:
 	void CreateCamera(CameraType type);
 
-	// 管理中のカメラを取得する
-	CameraBase* GetCamera(CameraType type) { return m_Camera[type]; }
+	CameraBase* GetCamera(CameraType type)
+	{
+		if (type < 0 || type >= CAMERA_TYPE_MAX) return nullptr;
+		return m_Camera[type];
+	}
+
+	// アクティブカメラを変更
+	void SetActiveCamera(CameraType type);
+
+	// 現在のアクティブカメラを取得
+	CameraType GetActiveCamera() const { return m_ActiveCamera; }
 
 private:
 	static CameraManager* m_Instance;
 	// CameraBaseのポインタで管理することができる
 	CameraBase* m_Camera[CAMERA_TYPE_MAX];
+
+	// 現在使用しているカメラ
+	CameraType m_ActiveCamera;
 };

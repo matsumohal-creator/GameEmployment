@@ -7,6 +7,7 @@
 #include "../../Player/Player.h"
 #include "../../Player/PlayerManager.h"
 #include "../../Camera/CameraManager.h"
+#include "../../Camera/ClearCamera.h"
 #include "../../Enemy/EnemyManager.h"
 #include "../../Stage/StageManager.h"
 #include "../../StageObject/StageObjectManager.h"
@@ -15,8 +16,21 @@
 #include "../../Bullet/MarkBullet/MarkBullet.h"
 #include "../../Effect/EffekseerManager.h"
 #include "../../Sound/SoundManager.h"
+#include <cstring>
 
 int m_SubLightHandle = -1;
+// クリアカメラの表示時間（フレーム数）
+constexpr int CLEAR_CAMERA_DURATION = 150;
+// 画面サイズ
+constexpr int SCREEN_WIDTH = 1600;
+constexpr int SCREEN_HEIGHT = 900;
+// クリア帯の高さ
+constexpr int CLEAR_BAND_HEIGHT = 150;
+// 帯が展開する時間
+constexpr int CLEAR_BAND_OPEN_DURATION = 30;
+// 帯を表示しておく時間
+constexpr int CLEAR_BAND_HOLD_DURATION = 120;
+
 
 Play::Play() : SceneBase()
 {
@@ -25,6 +39,9 @@ Play::Play() : SceneBase()
 	m_RespawnPos = VGet(0.0f, 0.0f, 0.0f);
 	m_RemainingLife = 0;
 	m_FailedTimer = 0;
+	m_ClearSequenceState = ClearSequenceState::None;
+	m_ClearCameraTimer = 0;
+	m_ClearSequenceTimer = 0;
 }
 
 
@@ -64,7 +81,7 @@ void Play::Init()
 
 	// カメラを生成
 	cameraManager->CreateCamera(CAMERA);
-
+	cameraManager->CreateCamera(CAMERA_CLEAR);
 	// カメラの初期化
 	cameraManager->Init();
 
@@ -116,6 +133,11 @@ void Play::Init()
 	m_Minimap.Init();
 	m_QuestInfoHUD.Init();
 	m_OperationGuide.Init();
+
+	// クリア演出の状態を初期化
+	m_ClearSequenceState = ClearSequenceState::None;
+	m_ClearCameraTimer = 0;
+	m_ClearSequenceTimer = 0;
 }
 
 
@@ -207,6 +229,16 @@ void Play::Start()
 
 void Play::Step()
 {
+	/*
+	// クリア演出中
+	if (m_ClearSequenceState == ClearSequenceState::ClearSequence ||
+		m_ClearSequenceState == ClearSequenceState::Finished)
+	{
+		UpdateClearSequence();
+		return;
+	}
+	*/
+
 	// ヒットストップ中はゲーム進行を止める
 	if (HitStopManager::IsActive())
 	{
@@ -252,6 +284,8 @@ void Play::Step()
 	// クエスト失敗処理
 	UpdateQuestFailed();
 
+	// クリア演出の更新
+	UpdateClearSequence();
 
 	// クエストクリア判定
 	if (m_PlayerLifeState == PlayerLifeState::Normal)
@@ -259,8 +293,6 @@ void Play::Step()
 		CheckClearCondition();
 	}
 }
-
-
 
 void Play::Update()
 {
@@ -301,8 +333,6 @@ void Play::Update()
 		effekseerManager->Update();
 	}
 }
-
-
 
 void Play::Draw()
 {
@@ -438,6 +468,9 @@ void Play::Draw()
 		currentProgress,
 		targetDefeated
 	);
+
+	// クエストクリア演出
+	DrawClearSequence();
 }
 
 
@@ -578,9 +611,92 @@ bool Play::IsQuestConditionSatisfied() const
 // クエストクリア判定
 void Play::CheckClearCondition()
 {
+	// すでにクリア演出が始まっている場合は何もしない
+	if (m_ClearSequenceState != ClearSequenceState::None)
+		return;
+
 	if (IsQuestConditionSatisfied())
 	{
-		SceneManager::GetInstance()->ChangeScene(CLEAR);
+		StartClearSequence();
+	}
+}
+
+void Play::StartClearSequence()
+{
+	EnemyManager* enemyManager = EnemyManager::GetInstance();
+	CameraManager* cameraManager = CameraManager::GetInstance();
+
+	if (!enemyManager || !cameraManager)
+	{
+		return;
+	}
+
+	// 最後に撃破された敵を取得
+	EnemyBase* lastEnemy = enemyManager->GetLastDefeatedEnemy();
+
+	if (!lastEnemy)
+	{
+		// 撮影対象が存在しない場合はカメラ演出をスキップ
+		m_ClearSequenceState = ClearSequenceState::ClearSequence;
+		return;
+	}
+
+	// ClearCameraを取得
+	ClearCamera* clearCamera = static_cast<ClearCamera*>(cameraManager->GetCamera(CAMERA_CLEAR));
+
+	if (!clearCamera)
+	{
+		m_ClearSequenceState = ClearSequenceState::ClearSequence;
+		return;
+	}
+
+	// 撮影対象を設定
+	clearCamera->SetTargetEnemy(lastEnemy);
+
+	// クリアカメラに切り替え
+	cameraManager->SetActiveCamera(CAMERA_CLEAR);
+
+	// クリアカメラの表示時間を設定
+	m_ClearCameraTimer = CLEAR_CAMERA_DURATION;
+
+	// カメラ演出開始
+	m_ClearSequenceState = ClearSequenceState::CameraShow;
+}
+
+void Play::UpdateClearSequence()
+{
+	// クリアカメラ演出中
+	if (m_ClearSequenceState == ClearSequenceState::CameraShow)
+	{
+		if (m_ClearCameraTimer > 0)
+		{
+			m_ClearCameraTimer--;
+		}
+
+		// カメラ演出終了
+		if (m_ClearCameraTimer <= 0)
+		{
+			m_ClearSequenceState = ClearSequenceState::ClearSequence;
+			m_ClearSequenceTimer = 0;
+		}
+
+		return;
+	}
+
+	// 帯によるクリア演出中
+	if (m_ClearSequenceState == ClearSequenceState::ClearSequence)
+	{
+		m_ClearSequenceTimer++;
+
+		// 帯の表示と待機が終了
+		if (m_ClearSequenceTimer >=
+			CLEAR_BAND_OPEN_DURATION + CLEAR_BAND_HOLD_DURATION)
+		{
+			m_ClearSequenceState = ClearSequenceState::Finished;
+
+			// リザルトシーンへ移行
+			SceneManager::GetInstance()->ChangeScene(CLEAR);
+		}
 	}
 }
 
@@ -664,7 +780,6 @@ void Play::UpdatePlayerRespawn()
 		PlayerLifeState::Normal;
 }
 
-
 void Play::UpdateQuestFailed()
 {
 	if (m_PlayerLifeState !=
@@ -684,4 +799,107 @@ void Play::UpdateQuestFailed()
 	// クエスト選択画面へ戻る
 	SceneManager::GetInstance()
 		->ChangeScene(QUEST);
+}
+
+float Play::GetClearBandWidth() const
+{
+	if (m_ClearSequenceState != ClearSequenceState::ClearSequence &&
+		m_ClearSequenceState != ClearSequenceState::Finished)
+	{
+		return 0.0f;
+	}
+
+	float progress =
+		static_cast<float>(m_ClearSequenceTimer) /
+		CLEAR_BAND_OPEN_DURATION;
+
+	if (progress > 1.0f)
+	{
+		progress = 1.0f;
+	}
+
+	if (progress < 0.0f)
+	{
+		progress = 0.0f;
+	}
+
+	return SCREEN_WIDTH * progress;
+}
+
+void Play::DrawClearSequence()
+{
+	if (m_ClearSequenceState != ClearSequenceState::ClearSequence &&
+		m_ClearSequenceState != ClearSequenceState::Finished)
+	{
+		return;
+	}
+
+	float bandWidth = GetClearBandWidth();
+
+	// 帯の描画範囲
+	int centerX = SCREEN_WIDTH / 2;
+	int centerY = SCREEN_HEIGHT / 2;
+
+	int halfWidth = static_cast<int>(bandWidth * 0.5f);
+
+	int left = centerX - halfWidth;
+	int right = centerX + halfWidth;
+
+	int top = centerY - CLEAR_BAND_HEIGHT / 2;
+	int bottom = centerY + CLEAR_BAND_HEIGHT / 2;
+
+	// 暗い帯
+	DrawBox(
+		left,
+		top,
+		right,
+		bottom,
+		GetColor(15, 19, 27),
+		TRUE
+	);
+
+	// 帯の上下に装飾ライン
+	DrawBox(
+		left,
+		top,
+		right,
+		top + 3,
+		GetColor(184, 155, 86),
+		TRUE
+	);
+
+	DrawBox(
+		left,
+		bottom - 3,
+		right,
+		bottom,
+		GetColor(184, 155, 86),
+		TRUE
+	);
+
+	// 帯がある程度広がってから文字を表示
+	if (bandWidth >= 400.0f)
+	{
+		const char* title = "QUEST CLEAR";
+		const char* subtitle = "MISSION COMPLETED";
+
+		int titleWidth = GetDrawStringWidth(title, strlen(title));
+		int subtitleWidth = GetDrawStringWidth(subtitle, strlen(subtitle));
+
+		// メインタイトル
+		DrawString(
+			centerX - titleWidth / 2,
+			centerY - 25,
+			title,
+			GetColor(255, 255, 255)
+		);
+
+		// サブタイトル
+		DrawString(
+			centerX - subtitleWidth / 2,
+			centerY + 20,
+			subtitle,
+			GetColor(200, 180, 120)
+		);
+	}
 }
