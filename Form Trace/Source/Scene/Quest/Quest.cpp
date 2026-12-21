@@ -127,6 +127,9 @@ void Quest::Step()
 			selectedQuest
 		);
 
+        // Loading終了後の遷移先をPLAYに設定
+        SceneManager::GetInstance()->SetLoadingNextScene(PLAY);
+
 		// ロードシーンへ遷移
 		SceneManager::GetInstance()->ChangeScene(LOADING);
 	}
@@ -400,14 +403,7 @@ void Quest::DrawQuestDetail()
     const int imageWidth = 400;
     const int imageHeight = 190;
 
-    DrawBox(
-        imageX,
-        imageY,
-        imageX + imageWidth,
-        imageY + imageHeight,
-        imageBack,
-        TRUE
-    );
+    DrawBox(imageX, imageY, imageX + imageWidth, imageY + imageHeight, imageBack, TRUE);
 
     // 画像ハンドルが存在する場合
     if (m_SelectIndex < static_cast<int>(m_StageImageHandles.size()) &&

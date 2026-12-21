@@ -30,7 +30,8 @@ constexpr int CLEAR_BAND_HEIGHT = 150;
 constexpr int CLEAR_BAND_OPEN_DURATION = 30;
 // 帯を表示しておく時間
 constexpr int CLEAR_BAND_HOLD_DURATION = 120;
-
+// 画面全体の暗転時間
+constexpr int CLEAR_FADE_DURATION = 45;
 
 Play::Play() : SceneBase()
 {
@@ -167,7 +168,17 @@ void Play::Load()
 
 	// HUD画像読み込み
 	m_PlayerHUD.Load();
-	m_Minimap.Load();
+	// クエストに設定されたミニマップ画像を読み込む
+	m_Minimap.Load(quest.minimapPath.c_str());
+
+	// クエストごとのミニマップ座標範囲を設定
+	m_Minimap.SetWorldBounds(
+		quest.minimapMinX,
+		quest.minimapMaxX,
+		quest.minimapMinZ,
+		quest.minimapMaxZ
+	);
+
 	m_QuestInfoHUD.Load();
 	m_OperationGuide.Load();
 }
@@ -229,16 +240,6 @@ void Play::Start()
 
 void Play::Step()
 {
-	/*
-	// クリア演出中
-	if (m_ClearSequenceState == ClearSequenceState::ClearSequence ||
-		m_ClearSequenceState == ClearSequenceState::Finished)
-	{
-		UpdateClearSequence();
-		return;
-	}
-	*/
-
 	// ヒットストップ中はゲーム進行を止める
 	if (HitStopManager::IsActive())
 	{
@@ -683,7 +684,7 @@ void Play::UpdateClearSequence()
 		return;
 	}
 
-	// 帯によるクリア演出中
+	// QUEST CLEARの表示中
 	if (m_ClearSequenceState == ClearSequenceState::ClearSequence)
 	{
 		m_ClearSequenceTimer++;
@@ -692,25 +693,38 @@ void Play::UpdateClearSequence()
 		if (m_ClearSequenceTimer >=
 			CLEAR_BAND_OPEN_DURATION + CLEAR_BAND_HOLD_DURATION)
 		{
+			// 帯の表示終了後、暗転へ
+			m_ClearSequenceState = ClearSequenceState::FadeOut;
+			m_ClearFadeTimer = 0;
+		}
+	}
+
+	// 画面全体を暗転
+	if (m_ClearSequenceState == ClearSequenceState::FadeOut)
+	{
+		m_ClearFadeTimer++;
+
+		if (m_ClearFadeTimer >= CLEAR_FADE_DURATION)
+		{
 			m_ClearSequenceState = ClearSequenceState::Finished;
 
-			// リザルトシーンへ移行
-			SceneManager::GetInstance()->ChangeScene(CLEAR);
+			// Loading終了後の遷移先をCLEARに設定
+			SceneManager::GetInstance()->SetLoadingNextScene(CLEAR);
+
+			// Loadingシーンへ移行
+			SceneManager::GetInstance()->ChangeScene(LOADING);
 		}
 	}
 }
 
 void Play::CheckPlayerDeath()
 {
-	Player* player =
-		PlayerManager::GetInstance()->GetPlayer();
-
+	Player* player = PlayerManager::GetInstance()->GetPlayer();
 
 	if (!player)
 	{
 		return;
 	}
-
 
 	// 通常状態でプレイヤーが死亡した
 	if (m_PlayerLifeState == PlayerLifeState::Normal && player->IsDead())
@@ -803,15 +817,19 @@ void Play::UpdateQuestFailed()
 
 float Play::GetClearBandWidth() const
 {
-	if (m_ClearSequenceState != ClearSequenceState::ClearSequence &&
-		m_ClearSequenceState != ClearSequenceState::Finished)
+	// 暗転中は帯を全幅で表示
+	if (m_ClearSequenceState == ClearSequenceState::FadeOut ||
+		m_ClearSequenceState == ClearSequenceState::Finished)
+	{
+		return static_cast<float>(SCREEN_WIDTH);
+	}
+
+	if (m_ClearSequenceState != ClearSequenceState::ClearSequence)
 	{
 		return 0.0f;
 	}
 
-	float progress =
-		static_cast<float>(m_ClearSequenceTimer) /
-		CLEAR_BAND_OPEN_DURATION;
+	float progress = static_cast<float>(m_ClearSequenceTimer) / CLEAR_BAND_OPEN_DURATION;
 
 	if (progress > 1.0f)
 	{
@@ -829,6 +847,7 @@ float Play::GetClearBandWidth() const
 void Play::DrawClearSequence()
 {
 	if (m_ClearSequenceState != ClearSequenceState::ClearSequence &&
+		m_ClearSequenceState != ClearSequenceState::FadeOut &&
 		m_ClearSequenceState != ClearSequenceState::Finished)
 	{
 		return;
@@ -849,33 +868,11 @@ void Play::DrawClearSequence()
 	int bottom = centerY + CLEAR_BAND_HEIGHT / 2;
 
 	// 暗い帯
-	DrawBox(
-		left,
-		top,
-		right,
-		bottom,
-		GetColor(15, 19, 27),
-		TRUE
-	);
+	DrawBox(left, top, right, bottom, GetColor(15, 19, 27), TRUE);
 
 	// 帯の上下に装飾ライン
-	DrawBox(
-		left,
-		top,
-		right,
-		top + 3,
-		GetColor(184, 155, 86),
-		TRUE
-	);
-
-	DrawBox(
-		left,
-		bottom - 3,
-		right,
-		bottom,
-		GetColor(184, 155, 86),
-		TRUE
-	);
+	DrawBox(left, top, right, top + 3, GetColor(184, 155, 86), TRUE);
+	DrawBox(left, bottom - 3, right, bottom, GetColor(184, 155, 86), TRUE);
 
 	// 帯がある程度広がってから文字を表示
 	if (bandWidth >= 400.0f)
@@ -901,5 +898,33 @@ void Play::DrawClearSequence()
 			subtitle,
 			GetColor(200, 180, 120)
 		);
+	}
+
+	// 画面全体の暗転
+	if (m_ClearSequenceState == ClearSequenceState::FadeOut ||
+		m_ClearSequenceState == ClearSequenceState::Finished)
+	{
+		int alpha = 255;
+
+		if (m_ClearSequenceState == ClearSequenceState::FadeOut)
+		{
+			float progress =
+				static_cast<float>(m_ClearFadeTimer) /
+				CLEAR_FADE_DURATION;
+
+			if (progress > 1.0f)
+			{
+				progress = 1.0f;
+			}
+
+			alpha = static_cast<int>(255.0f * progress);
+		}
+
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
+
+		DrawBox(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, GetColor(0, 0, 0), TRUE);
+
+		// ブレンドモードを元に戻す
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 	}
 }

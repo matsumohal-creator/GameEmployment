@@ -34,11 +34,23 @@ void Minimap::Init()
     m_MapY = margin;
 }
 
-void Minimap::Load()
+void Minimap::Load(const char* imagePath)
 {
     Fin();
 
-    m_MapHandle = LoadGraph("Data/UI/Minimap/Minimap.png");
+    // パスが指定されていない場合は読み込まない
+    if (imagePath == nullptr || imagePath[0] == '\0')
+    {
+        printfDx("ミニマップ画像のパスが指定されていません。\n");
+        return;
+    }
+
+    m_MapHandle = LoadGraph(imagePath);
+
+    if (m_MapHandle == -1)
+    {
+        printfDx("ミニマップ画像の読み込みに失敗しました: %s\n", imagePath);
+    }
 }
 
 void Minimap::Draw(

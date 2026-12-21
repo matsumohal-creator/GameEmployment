@@ -560,8 +560,11 @@ void Player::Update()
 	// アニメーション更新
 	m_Animation->Update();
 
-	// 変身・解除処理
-	m_PlayerTransform->UpdateTransform();
+	// 生存中のみ変身・解除処理
+	if (!m_IsDead)
+	{
+		m_PlayerTransform->UpdateTransform();
+	}
 
 	// 3Dモデルの座標を設定する
 	MV1SetPosition(m_Handle, m_Pos);
@@ -653,6 +656,18 @@ void Player::TakeDamage(int damage)
 	{
 		m_HP = 0;
 		m_IsDead = true;
+
+		// ステップ・ガード状態を解除
+		m_IsDodge = false;
+		m_IsDodgeInvincible = false;
+		m_IsGuard = false;
+		m_GuardState = GuardState::None;
+
+		// 死亡アニメーションを再生
+		if (m_Animation && m_CurrentAnimSet)
+		{
+			m_Animation->Play(m_CurrentAnimSet->Get(AnimID::Dead), false);
+		}
 	}
 }
 

@@ -531,12 +531,9 @@ void PlayerTransform::CheckBlueBreathAttackHit()
     bullet->SetOwner(OWNER_PLAYER);
 
     bullet->SetTransform(
-        VGet(
-            m_Player->m_Pos.x,
-            m_Player->m_Pos.y + 1.2f,
-            m_Player->m_Pos.z),
-        VGet(0, 0, 0),
-        VGet(1, 1, 1)
+        VGet(m_Player->m_Pos.x, m_Player->m_Pos.y + 1.2f, m_Player->m_Pos.z),
+        VGet(0.0f, m_Player->m_Rot.y, 0.0f),
+        VGet(1.0f, 1.0f, 1.0f)
     );
 }
 

@@ -1,12 +1,12 @@
 #pragma once
 #include "EnemyBase.h"
 
+// BlueEnemy固有の攻撃状態
 enum BlueEnemyState
 {
-	BLUE_IDLE,
-	BLUE_CHASE,
+	BLUE_ACTION_NONE,
 	BLUE_ATTACK_FIREBALL,
-	BLUE_ATTACK_BREATH,
+	BLUE_ATTACK_BREATH
 };
 
 class BlueEnemy : public EnemyBase
@@ -28,20 +28,26 @@ public:
 	EnemyBase* Clone() override;
 
 private:
-
+	// 固有攻撃
 	void FireBallAttack();
 	void BreathAttack();
 
-private:
+	// 攻撃開始
+	void StartFireBallAttack();
+	void StartBreathAttack();
 
-	BlueEnemyState m_State;
+	// 攻撃中かどうか
+	bool IsAttackAction() const override;
+
+	// AI用の向きをプレイヤーに向ける処理
+	void TurnToPlayer();
+	bool IsFacingPlayer(float angle) const;
+
+	BlueEnemyState m_Action;
 	int m_StateFrame;
 	bool m_HasAttackHit;
 	float m_FaceRot;
 
-private:
-
-	int m_ActionCoolTime;   // 攻撃後の停止時間
 	int m_FireBallCoolTime; // FireBallのクールタイム
 	int m_BreathCoolTime;   // Breathのクールタイム
 };

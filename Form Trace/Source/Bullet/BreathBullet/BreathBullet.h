@@ -19,6 +19,15 @@ public:
 private:
     int m_LifeFrame;
     int m_Damage;
-
 	int m_HitInterval; // UŒ‚”»’è‚ÌŠÔŠu‚ğ•\‚·•Ï”
+
+    // ‘äŒ`‚ÌUŒ‚”ÍˆÍ
+    float m_NearWidth;
+    float m_FarWidth;
+    float m_AttackDepth;
+    float m_AttackHeight;
+
+private:
+    // w’èÀ•W‚ª‘äŒ`‚ÌUŒ‚”ÍˆÍ“à‚É‚ ‚é‚©
+    bool IsInsideTrapezoid(VECTOR targetPos) const;
 };

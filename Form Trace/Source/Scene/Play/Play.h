@@ -22,6 +22,7 @@ enum class ClearSequenceState
 	None,           // 通常プレイ
 	CameraShow,     // クリアカメラで敵を撮影
 	ClearSequence,  // 操作停止・QUEST CLEAR表示
+	FadeOut,        // 暗転
 	Finished
 };
 
@@ -77,6 +78,8 @@ private:
 	float GetClearBandWidth() const;
 	// クリア演出の描画
 	void DrawClearSequence();
+	// クリア演出の暗転タイマー
+	int m_ClearFadeTimer;
 
 private:
 	PlayerHUD m_PlayerHUD;

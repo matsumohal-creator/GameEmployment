@@ -72,8 +72,6 @@ bool EffekseerManager::Load()
             continue;
         }
 
-        printfDx("Effekseer Load Success: %s\n", PATH[i]);
-
         m_EffectHandles.push_back(handle);
         m_LoadedEffectCount++;
     }

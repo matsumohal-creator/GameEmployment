@@ -18,4 +18,12 @@ public:
 
 private:
 	int m_Frame;
+
+	// Tipsï\é¶
+	int m_TipIndex;
+
+	// ÉçÅ[ÉhâÊñ ï`âÊ
+	void DrawBackground();
+	void DrawLoadingUI();
+	void DrawTips();
 };

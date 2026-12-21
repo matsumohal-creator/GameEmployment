@@ -41,6 +41,18 @@ public:
 		return &m_OverlayManager;
 	}
 
+	// Loading終了後の遷移先を設定
+	void SetLoadingNextScene(SceneType type)
+	{
+		m_LoadingNextScene = type;
+	}
+
+	// Loading終了後の遷移先を取得
+	SceneType GetLoadingNextScene() const
+	{
+		return m_LoadingNextScene;
+	}
+
 	// 以下の関数は外部から呼ぶことはないのでprivate
 private:
 	void InitScene();
@@ -68,6 +80,9 @@ private:
 
 	// 状態ごとの関数を呼ぶ関数ポインタ配列
 	void (SceneManager::* m_StateFunc[SCENE_STATE_MAX])(void);
+
+	// Loading終了後の遷移先
+	SceneType m_LoadingNextScene;
 
 private:
 	OverlayManager m_OverlayManager;

@@ -3,7 +3,7 @@
 #include "../Scene/Quest/Quest.h"
 #include "../Scene/Loading/Loading.h"
 #include "../Scene/Play/Play.h"
-#include "../Scene/Clear/Clear.h"
+#include "../Scene/Result/Result.h"
 #include "../Sound/SoundManager.h"
 #include "../Save/ConfigManager.h"
 #include <cstdio>
@@ -200,7 +200,7 @@ void SceneManager::CreateScene(SceneType type)
 		break;
 
 	case CLEAR:
-		m_NowScene = new Clear;
+		m_NowScene = new Result;
 		break;
 
 	default:

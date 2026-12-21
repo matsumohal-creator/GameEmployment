@@ -53,6 +53,15 @@ struct QuestData
 	std::string stageName;
 	std::string stageImagePath;
 
+	// ミニマップ画像
+	std::string minimapPath;
+
+	// ミニマップのワールド座標範囲
+	float minimapMinX;
+	float minimapMaxX;
+	float minimapMinZ;
+	float minimapMaxZ;
+
 	// 出現する敵
 	std::vector<QuestEnemyInfo> enemies;
 

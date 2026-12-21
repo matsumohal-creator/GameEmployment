@@ -1,4 +1,3 @@
-
 #include "QuestDataManager.h"
 #include <fstream>
 #include <cstdint>
@@ -12,7 +11,7 @@ namespace
     constexpr char QUEST_MAGIC[4] = { 'Q', 'S', 'T', 'D' };
 
     // BINバージョン
-    constexpr int QUEST_VERSION = 2;
+    constexpr int QUEST_VERSION = 4;
 
     // 読み込み可能な最大クエスト数
     constexpr int MAX_QUEST_COUNT = 1000;
@@ -54,10 +53,7 @@ bool QuestDataManager::Load(const char* filePath)
         return false;
     }
 
-    // =====================================
     // ヘッダー読み込み
-    // =====================================
-
     char magic[4] = {};
 
     file.read(magic, sizeof(magic));
@@ -83,10 +79,7 @@ bool QuestDataManager::Load(const char* filePath)
         return false;
     }
 
-    // =====================================
     // 各クエストデータ読み込み
-    // =====================================
-
     std::vector<QuestData> loadedList;
     std::unordered_set<int> usedIDs;
 
@@ -100,10 +93,7 @@ bool QuestDataManager::Load(const char* filePath)
         int32_t targetCount = 0;
         int32_t targetEnemyType = 0;
 
-        // ---------------------------------
         // QuestID
-        // ---------------------------------
-
         if (!ReadValue(file, questID)) return false;
 
         if (questID < 0 || questID >= QUEST_ID_MAX)
@@ -120,20 +110,20 @@ bool QuestDataManager::Load(const char* filePath)
 
         data.id = static_cast<QuestID>(questID);
 
-        // ---------------------------------
         // 文字列
-        // ---------------------------------
-
         if (!ReadString(file, data.name)) return false;
         if (!ReadString(file, data.description)) return false;
         if (!ReadString(file, data.stagePath)) return false;
         if (!ReadString(file, data.stageName)) return false;
         if (!ReadString(file, data.stageImagePath)) return false;
+        if (!ReadString(file, data.minimapPath)) return false;
+        // ミニマップのワールド座標範囲
+        if (!ReadValue(file, data.minimapMinX)) return false;
+        if (!ReadValue(file, data.minimapMaxX)) return false;
+        if (!ReadValue(file, data.minimapMinZ)) return false;
+        if (!ReadValue(file, data.minimapMaxZ)) return false;
 
-        // ---------------------------------
         // 最大残機
-        // ---------------------------------
-
         if (!ReadValue(file, maxLife)) return false;
 
         if (maxLife < 1)
@@ -143,10 +133,7 @@ bool QuestDataManager::Load(const char* filePath)
 
         data.maxLife = maxLife;
 
-        // ---------------------------------
         // 達成条件
-        // ---------------------------------
-
         if (!ReadValue(file, conditionType)) return false;
         if (!ReadValue(file, targetCount)) return false;
         if (!ReadValue(file, targetEnemyType)) return false;
@@ -205,10 +192,7 @@ bool QuestDataManager::Load(const char* filePath)
             break;
         }
 
-        // ---------------------------------
         // 敵出現数
-        // ---------------------------------
-
         data.enemies.clear();
 
         for (int enemyIndex = 0;
@@ -245,10 +229,7 @@ bool QuestDataManager::Load(const char* filePath)
         loadedList.push_back(std::move(data));
     }
 
-    // =====================================
     // 読み込み成功
-    // =====================================
-
     m_QuestList = std::move(loadedList);
 
     return true;

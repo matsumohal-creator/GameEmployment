@@ -14,7 +14,7 @@ public:
     ~Minimap();
 
     void Init();
-    void Load();
+    void Load(const char* imagePath);
     void Draw(Player* player, const std::list<EnemyBase*>& enemies);
     void Fin();
 
