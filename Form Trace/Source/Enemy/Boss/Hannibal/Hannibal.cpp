@@ -88,6 +88,7 @@ void Hannibal::Start()
     // Hannibal —pƒAƒjƒ”Ô†
     m_AnimSet.Set(AnimID::Idle, 8);
     m_AnimSet.Set(AnimID::Walk, 26);
+	m_AnimSet.Set(AnimID::Step, 3);
     m_AnimSet.Set(AnimID::Run, 24);
 	m_AnimSet.Set(AnimID::Dead, 0);
     m_AnimSet.Set(AnimID::LightAttack, 18);

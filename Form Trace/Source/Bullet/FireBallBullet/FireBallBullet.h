@@ -3,6 +3,7 @@
 
 class Player;
 class EnemyBase;
+class EffekseerEffect;
 
 class FireBallBullet : public BulletBase
 {
@@ -32,4 +33,9 @@ private:
 private:
     // ホーミング処理
     void UpdateHoming();
+
+private:
+	// エフェクト関連
+    EffekseerEffect* m_Effect = nullptr;
+    void StopEffect();
 };

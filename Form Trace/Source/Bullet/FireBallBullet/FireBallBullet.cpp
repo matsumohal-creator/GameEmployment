@@ -3,6 +3,8 @@
 #include "../../Player/PlayerManager.h"
 #include "../../Enemy/EnemyBase.h"
 #include "../../Enemy/EnemyManager.h"
+#include "../../Effect/EffekseerManager.h"
+#include "../../Effect/EffekseerEffect.h"
 #include <cfloat>
 
 FireBallBullet::FireBallBullet()
@@ -14,11 +16,13 @@ FireBallBullet::FireBallBullet()
 	m_HomingFrame = 0;
 	m_HomingDuration = 45;
 	m_HomingStrength = 0.06f;
+
+    m_Effect = nullptr;
 }
 
 FireBallBullet::~FireBallBullet()
 {
-
+    StopEffect();
 }
 
 void FireBallBullet::Start()
@@ -27,6 +31,17 @@ void FireBallBullet::Start()
 
 	// クローン時に追尾状態をリセット
 	m_HomingFrame = 0;
+
+    // Clone()によるコピー後も、エフェクトの参照を初期化
+    m_Effect = nullptr;
+
+    // FireBallエフェクトを再生
+    EffekseerManager* effectManager = EffekseerManager::GetInstance();
+
+    if (effectManager)
+    {
+        m_Effect = effectManager->PlayEffect(EffekseerEffectType::FireBall, m_Pos);
+    }
 }
 
 void FireBallBullet::Step()
@@ -52,18 +67,24 @@ void FireBallBullet::Step()
 	{
 		Destroy();
 	}
+
+    // 弾が消滅する場合はエフェクトも停止
+    if (IsDead())
+    {
+        StopEffect();
+        return;
+    }
+
+    // 弾の座標にエフェクトを追従させる
+    if (m_Effect)
+    {
+        m_Effect->SetPos(m_Pos);
+    }
 }
 
 void FireBallBullet::Draw()
 {
-	DrawSphere3D(
-		m_Pos,
-		0.25f,
-		8,
-		GetColor(255, 100, 0),
-		GetColor(255, 100, 0),
-		TRUE
-	);
+
 }
 
 void FireBallBullet::OnHitEnemy(EnemyBase* enemy)
@@ -168,4 +189,13 @@ void FireBallBullet::UpdateHoming()
     newDir = VNorm(newDir);
 
     m_Move = VScale(newDir, speed);
+}
+
+void FireBallBullet::StopEffect()
+{
+    if (m_Effect)
+    {
+        m_Effect->Stop();
+        m_Effect = nullptr;
+    }
 }

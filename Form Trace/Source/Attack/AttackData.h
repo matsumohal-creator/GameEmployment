@@ -32,6 +32,9 @@ struct AttackData
     // ‰ñ”ğ‰Â”\‚É‚È‚éƒtƒŒ[ƒ€
     int dodgeStartFrame;
 
+    // UŒ‚’†‚ÉˆÚ“®‚Å‚«‚é‚©
+    bool canMove;
+
     // UŒ‚Ë’ö
     float range;
 

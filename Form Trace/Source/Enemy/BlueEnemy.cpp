@@ -10,7 +10,6 @@ const float FIREBALL_DIST = 10.0f;
 const float BREATH_DIST = 4.5f;
 const float KEEP_DIST = 3.0f;
 
-
 BlueEnemy::BlueEnemy()
 {
 
@@ -137,7 +136,8 @@ void BlueEnemy::Step()
         }
         else if (m_Action == BLUE_ATTACK_BREATH)
         {
-            if (m_StateFrame == 60 && !m_HasAttackHit)
+            // 攻撃開始から13フレーム経過
+            if (m_StateFrame == 220 && !m_HasAttackHit)
             {
                 m_HasAttackHit = true;
                 BreathAttack();
@@ -152,12 +152,6 @@ void BlueEnemy::Step()
         }
 
         return;
-    }
-
-    // 攻撃方向を更新
-    if (distSq > 0.0001f)
-    {
-        m_FaceRot = atan2f(diff.x, diff.z);
     }
 
     // 共通AI更新
@@ -216,41 +210,47 @@ void BlueEnemy::Step()
             break;
         }
 
-        // Breathの攻撃可能距離内
-        if (dist <= BREATH_DIST)
+        // 攻撃可能距離内ならPlayerの方向を向く
+        if (dist <= FIREBALL_DIST)
         {
-            if (m_BreathCoolTime <= 0)
+            m_Move.x = 0.0f;
+            m_Move.z = 0.0f;
+
+            TurnToPlayer();
+
+            const float attackAngle = DX_PI_F / 6.0f;
+
+            // 正面を向いていなければ攻撃しない
+            if (!IsFacingPlayer(attackAngle))
             {
-                // ブレス可能距離なら移動を停止してPlayerの方を向く
-                m_Move.x = 0.0f;
-                m_Move.z = 0.0f;
-
-                TurnToPlayer();
-
-                // 正面30度以内に入ったらブレス開始
-                const float breathAngle = DX_PI_F / 6.0f;
-
-                if (IsFacingPlayer(breathAngle))
-                {
-                    StartBreathAttack();
-                }
-                else if (m_Animation &&
+                if (m_Animation &&
                     m_Animation->GetCurrentAnim() != m_AnimSet.Get(AnimID::Idle))
                 {
                     m_Animation->Play(m_AnimSet.Get(AnimID::Idle), true);
                 }
+
+                break;
             }
-            else if (m_FireBallCoolTime <= 0)
+
+            // Breathの攻撃可能距離内
+            if (dist <= BREATH_DIST)
             {
-                StartFireBallAttack();
+                if (m_BreathCoolTime <= 0)
+                {
+                    StartBreathAttack();
+                }
+                else if (m_FireBallCoolTime <= 0)
+                {
+                    StartFireBallAttack();
+                }
             }
-        }
-        // Breathの距離より遠く、FireBallの距離内
-        else
-        {
-            if (m_FireBallCoolTime <= 0)
+            // Breathの距離より遠く、FireBallの距離内
+            else
             {
-                StartFireBallAttack();
+                if (m_FireBallCoolTime <= 0)
+                {
+                    StartFireBallAttack();
+                }
             }
         }
 
@@ -305,8 +305,7 @@ void BlueEnemy::FireBallAttack()
     m_ActionCoolTime = 30;
     m_FireBallCoolTime = 90;
 
-    BulletBase* bullet =
-        BulletManager::GetInstance()->CreateBullet(FIREBALL_BULLET);
+    BulletBase* bullet = BulletManager::GetInstance()->CreateBullet(FIREBALL_BULLET);
 
     bullet->SetTransform(
         VGet(
@@ -324,18 +323,13 @@ void BlueEnemy::FireBallAttack()
     forward.y = 0.0f;
     forward.z = cosf(m_FaceRot);
 
-    bullet->SetMove(
-        VScale(forward, 0.15f));
+    bullet->SetMove(VScale(forward, 0.15f));
 }
 
 void BlueEnemy::BreathAttack()
 {
-    m_ActionCoolTime = 30;
+    m_ActionCoolTime = 225;
     m_BreathCoolTime = 150;
-
-    BulletBase* bullet = BulletManager::GetInstance()->CreateBullet(BREATH_BULLET);
-
-    bullet->SetOwner(OWNER_ENEMY);
 
     VECTOR forward;
 
@@ -343,11 +337,20 @@ void BlueEnemy::BreathAttack()
     forward.y = 0.0f;
     forward.z = cosf(m_FaceRot);
 
-    bullet->SetTransform(
-        VAdd(VGet(m_Pos.x, m_Pos.y + 1.0f, m_Pos.z), VScale(forward, 2.0f)),
-        VGet(0.0f, m_FaceRot, 0.0f),
-        VGet(1.0f, 1.0f, 1.0f)
+    VECTOR pos = VAdd(
+        VGet(m_Pos.x, m_Pos.y + 1.0f, m_Pos.z),
+        VScale(forward, 2.0f)
     );
+
+    BulletBase* bullet =
+        BulletManager::GetInstance()->CreateBullet(
+            BREATH_BULLET,
+            pos,
+            VGet(0.0f, m_FaceRot, 0.0f),
+            VGet(1.0f, 1.0f, 1.0f)
+        );
+
+    bullet->SetOwner(OWNER_ENEMY);
 }
 
 // 呼ばれたオブジェクトの複製を作る関数
@@ -380,7 +383,7 @@ void BlueEnemy::StartFireBallAttack()
 void BlueEnemy::StartBreathAttack()
 {
     m_Action = BLUE_ATTACK_BREATH;
-    m_StateFrame = 90;
+    m_StateFrame = 240;
     m_HasAttackHit = false;
 
     if (m_Animation)

@@ -197,6 +197,11 @@ void Player::Step()
 		inputLength = 1.0f;
 	}
 
+	// 攻撃中に移動できるか
+	bool attackCanMove =
+		!m_PlayerTransform->IsAttack() ||
+		m_PlayerTransform->GetAttackData().canMove;
+
 	// カメラの水平回転角を取得
 	float cameraYaw = 0.0f;
 
@@ -221,6 +226,7 @@ void Player::Step()
 	float moveZ = -inputX * sinYaw - inputY * cosYaw;
 
 	m_IsDash =
+		attackCanMove &&
 		Input::IsInputKey(ACTION_DODGE) &&
 		m_ShiftFrame >= 10;
 
@@ -266,20 +272,29 @@ void Player::Step()
 	}
 	else
 	{
-		// カメラ基準の全方向移動
-		m_Move.x = moveX * speed;
-		m_Move.z = moveZ * speed;
-
-		// 入力があるときだけ、移動方向を向く
-		if (inputLength > 0.1f)
+		if (attackCanMove)
 		{
-			m_Rot.y = std::atan2(moveX, moveZ);
+			// カメラ基準の全方向移動
+			m_Move.x = moveX * speed;
+			m_Move.z = moveZ * speed;
 
-			// 回転値を0～2πに収める
-			if (m_Rot.y < 0.0f)
+			// 入力があるときだけ、移動方向を向く
+			if (inputLength > 0.1f)
 			{
-				m_Rot.y += DX_TWO_PI_F;
+				m_Rot.y = std::atan2(moveX, moveZ);
+
+				// 回転値を0～2πに収める
+				if (m_Rot.y < 0.0f)
+				{
+					m_Rot.y += DX_TWO_PI_F;
+				}
 			}
+		}
+		else
+		{
+			// 攻撃中の移動・方向転換を禁止
+			m_Move.x = 0.0f;
+			m_Move.z = 0.0f;
 		}
 	}
 
@@ -546,6 +561,13 @@ void Player::Step()
 		}
 	}
 
+	// 移動不可の攻撃中は移動量を強制的に0にする
+	if (m_PlayerTransform->IsAttack() &&
+		!m_PlayerTransform->GetAttackData().canMove)
+	{
+		m_Move.x = 0.0f;
+		m_Move.z = 0.0f;
+	}
 
 	// 移動前の座標を記録
 	m_PrevPos = m_Pos;

@@ -3,22 +3,30 @@
 #include "../../Player/Player.h"
 #include "../../Enemy/EnemyBase.h"
 #include "../../Enemy/EnemyManager.h"
+#include "../../Effect/EffekseerManager.h"
+#include "../../Effect/EffekseerEffect.h"
 
 BreathBullet::BreathBullet()
 {
-    m_LifeFrame = 60;
+    m_LifeFrame = 240;
     m_Damage = 4;
     m_HitInterval = 0;
+    m_DelayFrame = 90;
+    m_AttackFrame = 130;
+    m_IsAttacking = false;
 
     // 台形の攻撃範囲
-    m_NearWidth = 1.5f;
-    m_FarWidth = 4.0f;
-    m_AttackDepth = 4.5f;
-    m_AttackHeight = 2.0f;
+    m_NearWidth = 3.0f;
+    m_FarWidth = 7.0f;
+    m_AttackDepth = 13.5f;
+    m_AttackHeight = 3.0f;
+
+    m_Effect = nullptr;
 }
 
 BreathBullet::~BreathBullet()
 {
+    StopEffect();
 }
 
 void BreathBullet::Start()
@@ -26,10 +34,43 @@ void BreathBullet::Start()
     BulletBase::Start();
 
     m_HitInterval = 0;
+    m_DelayFrame = 90;
+    m_AttackFrame = 130;
+    m_IsAttacking = false;
+    m_Effect = nullptr;
+
+    EffekseerManager* effectManager = EffekseerManager::GetInstance();
+
+    if (effectManager)
+    {
+        m_Effect = effectManager->PlayEffect(EffekseerEffectType::Breath, m_Pos);
+
+        if (m_Effect)
+        {
+            VECTOR effectRot = m_Rot;
+
+            effectRot.y += DX_PI_F;
+
+            m_Effect->SetRotation(effectRot);
+        }
+    }
 }
 
 void BreathBullet::Step()
 {
+    // 攻撃準備中
+    if (!m_IsAttacking)
+    {
+        m_DelayFrame--;
+
+        if (m_DelayFrame <= 0)
+        {
+            m_IsAttacking = true;
+        }
+
+        return;
+    }
+
     // ダメージ間隔が終了した場合に判定
     if (m_HitInterval <= 0)
     {
@@ -89,77 +130,23 @@ void BreathBullet::Step()
 
     m_LifeFrame--;
 
-    if (m_LifeFrame <= 0)
+    // 攻撃時間を減らす
+    m_AttackFrame--;
+
+    // 攻撃終了
+    if (m_AttackFrame <= 0)
     {
         Destroy();
+    }
+
+    if (IsDead())
+    {
+        StopEffect();
     }
 }
 
 void BreathBullet::Draw()
 {
-    // ブレスの向き
-    float sinRot = sinf(m_Rot.y);
-    float cosRot = cosf(m_Rot.y);
-
-    // 台形の手前側・奥側の半幅
-    float nearHalf = m_NearWidth * 0.5f;
-    float farHalf = m_FarWidth * 0.5f;
-
-    // 高さ
-    float bottomY = m_Pos.y - m_AttackHeight * 0.5f;
-    float topY = m_Pos.y + m_AttackHeight * 0.5f;
-
-    // 指定した前後距離・左右距離から座標を取得
-    auto GetPoint = [&](float forward, float side, float y)
-        {
-            return VGet(
-                m_Pos.x + sinRot * forward + cosRot * side,
-                y,
-                m_Pos.z + cosRot * forward - sinRot * side
-            );
-        };
-
-    // 手前側の四隅
-    VECTOR nearLeftBottom =
-        GetPoint(0.0f, -nearHalf, bottomY);
-    VECTOR nearRightBottom =
-        GetPoint(0.0f, nearHalf, bottomY);
-
-    VECTOR nearLeftTop =
-        GetPoint(0.0f, -nearHalf, topY);
-    VECTOR nearRightTop =
-        GetPoint(0.0f, nearHalf, topY);
-
-    // 奥側の四隅
-    VECTOR farLeftBottom =
-        GetPoint(m_AttackDepth, -farHalf, bottomY);
-    VECTOR farRightBottom =
-        GetPoint(m_AttackDepth, farHalf, bottomY);
-
-    VECTOR farLeftTop =
-        GetPoint(m_AttackDepth, -farHalf, topY);
-    VECTOR farRightTop =
-        GetPoint(m_AttackDepth, farHalf, topY);
-
-    unsigned int color = GetColor(0, 255, 255);
-
-    // 下側の台形
-    DrawLine3D(nearLeftBottom, nearRightBottom, color);
-    DrawLine3D(nearRightBottom, farRightBottom, color);
-    DrawLine3D(farRightBottom, farLeftBottom, color);
-    DrawLine3D(farLeftBottom, nearLeftBottom, color);
-
-    // 上側の台形
-    DrawLine3D(nearLeftTop, nearRightTop, color);
-    DrawLine3D(nearRightTop, farRightTop, color);
-    DrawLine3D(farRightTop, farLeftTop, color);
-    DrawLine3D(farLeftTop, nearLeftTop, color);
-
-    // 上下をつなぐ縦の辺
-    DrawLine3D(nearLeftBottom, nearLeftTop, color);
-    DrawLine3D(nearRightBottom, nearRightTop, color);
-    DrawLine3D(farLeftBottom, farLeftTop, color);
-    DrawLine3D(farRightBottom, farRightTop, color);
 }
 
 BulletBase* BreathBullet::Clone()
@@ -213,4 +200,13 @@ bool BreathBullet::IsInsideTrapezoid(VECTOR targetPos) const
     }
 
     return true;
+}
+
+void BreathBullet::StopEffect()
+{
+    if (m_Effect)
+    {
+        m_Effect->Stop();
+        m_Effect = nullptr;
+    }
 }

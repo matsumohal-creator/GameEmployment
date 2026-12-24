@@ -55,6 +55,12 @@ public:
         return m_AttackController.GetAttackTotalFrame();
     }
 
+    // Œ»İ‚ÌUŒ‚ƒf[ƒ^‚ğæ“¾
+    const AttackData& GetAttackData() const
+    {
+        return m_AttackController.GetAttackData();
+    }
+
 	// UŒ‚–¼‚ğæ“¾‚·‚éŠÖ”
     const char* GetLightAttackName() const;
     const char* GetHeavyAttackName() const;

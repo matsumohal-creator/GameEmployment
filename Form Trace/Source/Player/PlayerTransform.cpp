@@ -443,7 +443,7 @@ void PlayerTransform::UpdateAttack()
     }
 
     // アニメーション終了時に攻撃状態も終了
-    if (m_Player->m_Animation->IsEnd())
+    if (m_AttackController.IsEnd())
     {
         m_AttackController.CancelAttack();
     }
@@ -525,16 +525,17 @@ void PlayerTransform::CheckBlueBreathAttackHit()
 {
     BulletBase* bullet =
         BulletManager::GetInstance()->CreateBullet(
-            m_AttackController.GetAttackData().bulletType
+            m_AttackController.GetAttackData().bulletType,
+            VGet(
+                m_Player->m_Pos.x,
+                m_Player->m_Pos.y + 1.2f,
+                m_Player->m_Pos.z
+            ),
+            VGet(0.0f, m_Player->m_Rot.y, 0.0f),
+            VGet(1.0f, 1.0f, 1.0f)
         );
 
     bullet->SetOwner(OWNER_PLAYER);
-
-    bullet->SetTransform(
-        VGet(m_Player->m_Pos.x, m_Player->m_Pos.y + 1.2f, m_Player->m_Pos.z),
-        VGet(0.0f, m_Player->m_Rot.y, 0.0f),
-        VGet(1.0f, 1.0f, 1.0f)
-    );
 }
 
 // 攻撃判定を行う関数

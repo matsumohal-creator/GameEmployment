@@ -51,6 +51,8 @@ bool EffekseerManager::Load()
         "Data/Effect/HitLight.efkefc",
         "Data/Effect/HitHeavy.efkefc",
         "Data/Effect/TransformSmoke.efkefc",
+        "Data/Effect/FireBall.efkefc",
+        "Data/Effect/Breath.efkefc",
     };
 
     const int PATH_COUNT = sizeof(PATH) / sizeof(PATH[0]);
@@ -104,6 +106,14 @@ EffekseerEffect* EffekseerManager::PlayEffect(EffekseerEffectType type, VECTOR p
 
     case EffekseerEffectType::TransformSmoke:
         index = 2;
+        break;
+
+    case EffekseerEffectType::FireBall:
+        index = 3;
+        break;
+
+    case EffekseerEffectType::Breath:
+        index = 4;
         break;
 
     default:

@@ -110,12 +110,21 @@ BulletBase* BulletManager::CreateBullet(
 	VECTOR rot,
 	VECTOR scale)
 {
-	BulletBase* bullet = CreateBullet(id);
+	//BulletBase* bullet = CreateBullet(id);
+
+		// ’e‚ğ•¡»
+	BulletBase* bullet = m_OriginalBullet[id]->Clone();
 
 	bullet->SetTransform(
 		pos,
 		rot,
 		scale);
+
+	// Transformİ’èŒã‚É‰Šú‰»
+	bullet->Start();
+
+	// ƒŠƒXƒg‚É“o˜^
+	m_BulletList.push_back(bullet);
 
 	return bullet;
 }

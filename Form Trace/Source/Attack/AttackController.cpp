@@ -10,7 +10,7 @@ AttackController::AttackController()
     m_AttackData.dotLimit = -1.0f;
     m_AttackData.damageMultiplier = 0.0f;
     m_AttackData.bulletType = 0;
-
+    m_AttackData.canMove = false;
     m_IsAttack = false;
 
     m_AttackFrame = 0;
@@ -55,6 +55,7 @@ void AttackController::Update()
     if (m_AttackFrame > m_AttackTotalFrame)
     {
         m_AttackFrame = m_AttackTotalFrame;
+        m_IsAttack = false;
     }
 }
 
@@ -113,7 +114,7 @@ void AttackController::CancelAttack()
     m_AttackData.dotLimit = -1.0f;
     m_AttackData.damageMultiplier = 0.0f;
     m_AttackData.bulletType = 0;
-
+    m_AttackData.canMove = false;
     m_AttackFrame = 0;
     m_AttackTotalFrame = 0;
 

@@ -10,7 +10,7 @@ enum class EffekseerEffectType
     HitLight,       // 通常攻撃ヒット
     HitHeavy,       // 重攻撃ヒット
     TransformSmoke, // 変身時の煙
-    PlayerDead,     // プレイヤー死亡
-    BossDead,       // ボス死亡
+	FireBall,       // ファイアボール
+    Breath,         // ブレス
     Max
 };

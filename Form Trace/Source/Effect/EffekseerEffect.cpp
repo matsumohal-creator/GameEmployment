@@ -5,6 +5,7 @@ EffekseerEffect::EffekseerEffect()
     : m_Active(false),
     m_PlayHandle(-1),
     m_Pos(VGet(0.0f, 0.0f, 0.0f)),
+    m_Rot(VGet(0.0f, 0.0f, 0.0f)),
     m_TargetPos(nullptr)
 {
 }
@@ -20,6 +21,9 @@ bool EffekseerEffect::Play(int resourceHandle, VECTOR pos)
 
     // 座標設定
     m_Pos = pos;
+
+	// 回転初期化
+    m_Rot = VGet(0.0f, 0.0f, 0.0f);
 
     // エフェクト再生
     m_PlayHandle = PlayEffekseer3DEffect(resourceHandle);
@@ -80,6 +84,12 @@ void EffekseerEffect::Update()
         m_PlayHandle,
         m_Pos.x, m_Pos.y, m_Pos.z
     );
+
+	// 再生中なら回転を更新
+    SetRotationPlayingEffekseer3DEffect(
+        m_PlayHandle,
+        m_Rot.x, m_Rot.y, m_Rot.z
+    );
 }
 
 // 停止
@@ -97,6 +107,22 @@ void EffekseerEffect::Stop()
 void EffekseerEffect::SetPos(VECTOR pos)
 {
     m_Pos = pos;
+}
+
+// 回転変更
+void EffekseerEffect::SetRotation(VECTOR rot)
+{
+    m_Rot = rot;
+
+    if (!m_Active || m_PlayHandle == -1)
+    {
+        return;
+    }
+
+    SetRotationPlayingEffekseer3DEffect(
+        m_PlayHandle,
+        m_Rot.x, m_Rot.y, m_Rot.z
+    );
 }
 
 // 再生中か確認

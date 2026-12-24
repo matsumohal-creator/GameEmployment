@@ -9,7 +9,7 @@ AttackDataManager* AttackDataManager::m_Instance = nullptr;
 namespace
 {
     constexpr char ATTACK_DATA_MAGIC[4] = { 'A', 'T', 'K', 'D' };
-    constexpr int32_t ATTACK_DATA_VERSION = 1;
+    constexpr int32_t ATTACK_DATA_VERSION = 2;
 
     // åªç›ÇÃAttackTypeÇÕ1Å`8
     constexpr int32_t MIN_ATTACK_TYPE = 1;
@@ -71,6 +71,7 @@ bool AttackDataManager::Load()
     int32_t version = 0;
     int32_t recordCount = 0;
 
+
     if (!ReadValue(file, version))
     {
         return false;
@@ -99,6 +100,7 @@ bool AttackDataManager::Load()
         int32_t hitCount = 0;
         int32_t dodgeStartFrame = 0;
         int32_t bulletType = -1;
+        int32_t canMove = 0;
 
         float range = 0.0f;
         float dotLimit = 0.0f;
@@ -164,6 +166,7 @@ bool AttackDataManager::Load()
         }
 
         if (!ReadValue(file, dodgeStartFrame) ||
+            !ReadValue(file, canMove) ||
             !ReadValue(file, range) ||
             !ReadValue(file, dotLimit) ||
             !ReadValue(file, damageMultiplier) ||
@@ -194,7 +197,14 @@ bool AttackDataManager::Load()
             return false;
         }
 
+        if (canMove != 0 && canMove != 1)
+        {
+            Fin();
+            return false;
+        }
+
         data.dodgeStartFrame = dodgeStartFrame;
+        data.canMove = (canMove == 1);
         data.range = range;
         data.dotLimit = dotLimit;
         data.damageMultiplier = damageMultiplier;
